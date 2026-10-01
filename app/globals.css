@@ -1,0 +1,200 @@
+@import "tailwindcss";
+
+/* Matches the reference's single breakpoint: (max-width: 860px). */
+@custom-variant narrow (@media (max-width: 860px));
+
+:root {
+  --bg: #f3f4f1;
+  --ink: #15171c;
+  --ink-2: #4a4f59;
+  --ink-3: #6b707a;
+  --line: #d3d6db;
+  --line-2: #dcdfe3;
+  --card: #ffffff;
+  --card-2: #fbfbfa;
+  --accent: #2440d6;
+  --danger: #c2361c;
+  --danger-ink: #a82e17;
+
+  --ease: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+@theme inline {
+  --color-bg: var(--bg);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-line-2: var(--line-2);
+  --color-card: var(--card);
+  --color-card-2: var(--card-2);
+  --color-accent: var(--accent);
+  --color-danger: var(--danger);
+  --color-danger-ink: var(--danger-ink);
+}
+
+@utility wrap {
+  max-width: 1320px;
+  margin-inline: auto;
+  padding-inline: 56px;
+  @media (max-width: 860px) {
+    padding-inline: 20px;
+  }
+}
+
+@layer base {
+  html {
+    scrollbar-color: #9aa0a9 var(--bg);
+    scroll-behavior: smooth;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--font-body), system-ui, sans-serif;
+    line-height: normal;
+    -webkit-font-smoothing: antialiased;
+  }
+  a {
+    color: var(--accent);
+  }
+  a:hover {
+    color: #1a30a8;
+  }
+  ::selection {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  :focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+}
+
+@layer components {
+  .display {
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-variation-settings: "opsz" 96;
+    text-wrap: balance;
+  }
+  .mono {
+    font-family: var(--font-mono), ui-monospace, monospace;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    height: 52px;
+    padding: 0 24px;
+    border-radius: 999px;
+    font-weight: 600;
+    font-size: 16px;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      transform 160ms var(--ease),
+      background-color 200ms ease,
+      box-shadow 200ms ease;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #ffffff;
+  }
+  .btn-ghost {
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1.5px var(--ink);
+  }
+  .arrow {
+    transition: transform 200ms var(--ease);
+  }
+
+  .nav-link {
+    color: var(--ink);
+    text-decoration: none;
+    text-transform: uppercase;
+    font-size: 13px;
+    font-weight: 600;
+    letter-spacing: 0.06em;
+    padding: 10px 4px;
+    text-underline-offset: 6px;
+    text-decoration-thickness: 2px;
+  }
+
+  .panel {
+    background-color: var(--card-2);
+    background-image: radial-gradient(circle, #d6d9de 1.2px, transparent 1.3px);
+    background-size: 22px 22px;
+  }
+  .dots {
+    background-image: radial-gradient(circle, #cfd3d9 1.2px, transparent 1.3px);
+    background-size: 18px 18px;
+  }
+
+  .foot-link {
+    color: #f0f2ff;
+    text-decoration: none;
+    text-underline-offset: 5px;
+    text-decoration-thickness: 1.5px;
+    transition: color 200ms ease;
+  }
+  .foot ::selection {
+    background: #ffffff;
+    color: var(--ink);
+  }
+  .foot :focus-visible {
+    outline-color: #ffffff;
+  }
+  .mark-wipe {
+    clip-path: inset(0 100% 0 0);
+    transition: clip-path 600ms var(--ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover,
+    .btn-ghost:hover {
+      background: var(--ink);
+      color: #ffffff;
+    }
+    .btn:hover .arrow {
+      transform: translateX(3px);
+    }
+    .nav-link:hover {
+      color: var(--ink);
+      text-decoration: underline;
+    }
+    .mark:hover .mark-wipe {
+      clip-path: inset(0 0 0 0);
+    }
+    .foot-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+  }
+}
+
+/*
+ * Pre-animation states, applied before hydration so the hero doesn't flash.
+ * Reduced-motion users never match this block and get the finished page.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero="rise"],
+  [data-hero="stop"] {
+    opacity: 0;
+  }
+  [data-hero="draw"] {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 1;
+  }
+  .word {
+    opacity: 0.14;
+  }
+  .caps > .cap {
+    grid-area: 1 / 1;
+  }
+}
