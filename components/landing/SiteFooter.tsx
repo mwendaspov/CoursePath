@@ -66,11 +66,10 @@ export function SiteFooter() {
 
       <div className={`${row} gap-8 text-[17px] leading-[1.4]`}>
         <div className="flex flex-col items-start gap-2.5">
-          {/* Contact is still a placeholder from the handoff, section 6. */}
           <a className="foot-link" href="https://github.com/mwendaspov/CoursePath">
             Source code
           </a>
-          <a className="foot-link" href="mailto:[YOUR EMAIL]">
+          <a className="foot-link" href="mailto:mwendamanyuira@icloud.com">
             Contact us
           </a>
         </div>
