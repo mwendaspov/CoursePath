@@ -15,7 +15,7 @@ function ToggleGroup<T extends string>({
   itemWidth,
   ...props
 }: Omit<React.ComponentProps<typeof ToggleGroupPrimitive.Root>, "type" | "value" | "defaultValue" | "onValueChange"> & {
-  options: readonly { value: T; label: string }[];
+  options: readonly { value: T; label: string; short?: string }[];
   value: T;
   onValueChange: (value: T) => void;
   /** Width of each item in px at desktop sizes. Items share the width evenly when narrow. */
@@ -48,13 +48,23 @@ function ToggleGroup<T extends string>({
         <ToggleGroupPrimitive.Item
           key={o.value}
           value={o.value}
+          aria-label={o.short ? o.label : undefined}
           data-slot="toggle-group-item"
           className={cn(
             "relative z-[1] h-9 min-w-0 flex-1 cursor-pointer truncate rounded-full border-0 bg-transparent px-2 text-[14px] font-semibold text-ink-2 [transition:color_200ms_ease]",
             "data-[state=on]:text-white not-data-[state=on]:hover-fine:text-ink",
           )}
         >
-          {o.label}
+          {o.short ? (
+            <>
+              <span className="narrow:hidden">{o.label}</span>
+              <span aria-hidden="true" className="hidden narrow:inline">
+                {o.short}
+              </span>
+            </>
+          ) : (
+            o.label
+          )}
         </ToggleGroupPrimitive.Item>
       ))}
     </ToggleGroupPrimitive.Root>

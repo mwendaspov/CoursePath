@@ -45,7 +45,8 @@ export function SelectField({
           aria-describedby={error ? `${id}-err` : undefined}
           className={cn(className)}
         >
-          <SelectValue placeholder={placeholder} />
+          {/* Passing the label avoids a blank trigger before hydration. */}
+          <SelectValue placeholder={placeholder}>{options.find((o) => o.value === value)?.label}</SelectValue>
         </SelectTrigger>
         <SelectContent>
           {options.map((o) => (
