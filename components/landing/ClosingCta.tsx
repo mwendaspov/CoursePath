@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { ArrowRight } from "./icons";
@@ -58,12 +59,12 @@ export function ClosingCta() {
           rule they never saw.
         </p>
         <div className="flex flex-wrap gap-3">
-          <a className="btn btn-primary" href="#start">
+          <Link className="btn btn-primary" href="/sign-up">
             Map my degree <ArrowRight />
-          </a>
-          <a id="signin" className="btn btn-ghost" href="#signin">
+          </Link>
+          <Link id="signin" className="btn btn-ghost" href="/sign-in">
             Sign in
-          </a>
+          </Link>
         </div>
       </div>
     </section>

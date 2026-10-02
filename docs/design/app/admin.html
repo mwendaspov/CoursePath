@@ -1,0 +1,231 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>CoursePath reference | Admin: modules</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Roboto:wght@500&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#F3F4F1;color:#15171C;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{scrollbar-color:#B9BDC4 #F3F4F1}
+a{color:#2440D6}a:hover{color:#1A30A8}
+::selection{background:#2440D6;color:#FFFFFF}
+:focus-visible{outline:3px solid #2440D6;outline-offset:3px;border-radius:6px}
+.cp{--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.display{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;text-wrap:balance}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.h1{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-0.025em}
+.sub{margin:0;font-size:16px;line-height:1.5;color:#4A4F59}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;font:600 15px 'Instrument Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;transition:transform 160ms var(--ease),background-color 200ms ease,color 200ms ease,box-shadow 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#2440D6;color:#FFFFFF}
+.btn-ghost{background:transparent;color:#15171C;box-shadow:inset 0 0 0 1.5px #C9CDD3}
+.btn-sm{height:36px;padding:0 14px;font-size:14px;gap:6px}
+.btn[disabled]{background:#E6E8EB;color:#5B606A;box-shadow:none;cursor:not-allowed;transform:none}
+.btn[aria-busy="true"]{cursor:progress}
+.ibtn{width:36px;height:36px;border-radius:999px;border:0;background:transparent;display:inline-grid;place-items:center;color:#4A4F59;cursor:pointer;transition:background-color 200ms ease,color 200ms ease,transform 160ms var(--ease)}
+.ibtn:active{transform:scale(.94)}
+.navpill{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:#4A4F59;text-decoration:none}
+.navpill.on{background:#15171C;color:#FFFFFF}
+
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E2E4E8}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:var(--w);border-radius:999px;background:#15171C;transform:translateX(calc(var(--k, 0) * var(--w)));transition:transform 240ms var(--ease-io)}
+.segbtn{position:relative;z-index:1;width:var(--w);height:36px;padding:0;border-radius:999px;border:0;background:transparent;font:600 14px 'Instrument Sans',system-ui,sans-serif;color:#4A4F59;cursor:pointer;transition:color 200ms ease}
+.segbtn.on{color:#FFFFFF}
+
+@media (hover:hover) and (pointer:fine){
+.btn-primary:hover{background:#15171C;color:#FFFFFF}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px #15171C;color:#15171C}
+.btn[disabled]:hover{background:#E6E8EB;color:#5B606A}
+.ibtn:hover{background:#EEF0F2;color:#15171C}
+.navpill:hover{background:#EEF0F2;color:#15171C}
+.navpill.on:hover{background:#15171C;color:#FFFFFF}
+.segbtn:hover{color:#15171C}
+.segbtn.on:hover{color:#FFFFFF}
+.row-h:hover{background:#F8F8F6}
+}
+
+.card{background:#FFFFFF;border:1px solid #E2E4E8;border-radius:20px;box-sizing:border-box}
+.dots{background-image:radial-gradient(circle,#D6D9DE 1.2px,transparent 1.3px);background-size:20px 20px}
+.hair{border-top:1px solid #EEF0F2}
+.field{display:flex;flex-direction:column;gap:8px}
+.label{font-size:14px;font-weight:600;color:#15171C}
+.hint{font-size:13px;line-height:1.45;color:#5B606A}
+.input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #C9CDD3;background:#FFFFFF;font:400 15px 'Instrument Sans',system-ui,sans-serif;color:#15171C;caret-color:#2440D6;box-sizing:border-box;transition:border-color 160ms ease,box-shadow 160ms ease}
+.input::placeholder{color:#6B707A}
+.input:focus{outline:none;border-color:#2440D6;box-shadow:0 0 0 3px rgba(36,64,214,.18)}
+.input[readonly]{background:#F6F7F5;color:#4A4F59}
+.input-err{border-color:#C2361C;background:#FFF7F5}
+.input-err:focus{border-color:#C2361C;box-shadow:0 0 0 3px rgba(194,54,28,.18)}
+.input-empty{color:#6B707A}
+.selwrap{position:relative}
+.selwrap select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
+.selwrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#4A4F59}
+.err{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:13px;line-height:1.45;color:#A82E17}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-done{background:#15171C;color:#FFFFFF}
+.t-enr{background:#FFFFFF;color:#15171C;box-shadow:inset 0 0 0 1.5px #15171C}
+.t-ready{background:#E8ECFD;color:#1A30A8}
+.t-lock{background:#EEF0F2;color:#4A4F59}
+.bar{display:flex;height:10px;border-radius:5px;background:#E6E8EB;overflow:hidden}
+.bar > div{height:100%}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;font-weight:600}
+.pchip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:#F1F2F4;font:600 12px 'JetBrains Mono',ui-monospace,monospace;color:#15171C}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;font-weight:600;color:#5B606A;padding:12px 16px;border-bottom:1px solid #E2E4E8;background:#FAFAF9}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EEF0F2;vertical-align:middle;height:24px}
+.tbl tr.sel td{background:#EEF1FD}
+.tbl tr:last-child td{border-bottom:0}
+
+.sk{display:block;position:relative;overflow:hidden;background:#E9EBEE;border-radius:6px;flex-shrink:0}
+.sk-pill{border-radius:999px}
+.sk-circ{border-radius:50%}
+.sk::after,.sweep::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.sweep{position:relative;overflow:hidden}
+
+.when-empty,.when-pending{display:none}
+.sel-empty .when-full{display:none}
+.sel-empty .when-empty{display:block}
+.sel-empty span.when-empty,.sel-empty button.when-empty,.sel-empty a.when-empty{display:inline-flex}
+.st-pending .when-idle{display:none}
+.st-pending .when-pending{display:inline-flex}
+.f-ready .lk{display:none}
+.f-lock .rdy{display:none}
+.nc{transition:opacity 220ms ease}
+.v-crit .nc{opacity:.14}
+
+.dot3{display:inline-flex;gap:4px}
+.dot3 i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.35}
+
+@media (prefers-reduced-motion:no-preference){
+.sk::after,.sweep::after{animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.swap > *{animation:swapin 240ms var(--ease) both;animation-delay:calc(var(--i, 0) * 45ms)}
+@keyframes swapin{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.grow-x{transform-origin:left center;animation:growx 560ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 60ms)}
+@keyframes growx{from{transform:scaleX(0)}}
+.grow-y{transform-box:fill-box;transform-origin:center bottom;animation:growy 520ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 40ms)}
+@keyframes growy{from{transform:scaleY(0)}}
+.arc{animation:arc 700ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 1ms)}
+@keyframes arc{from{stroke-dasharray:0 600}}
+.shake{animation:shake 360ms var(--ease) both}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
+.dot3 i{animation:blink 1s ease-in-out infinite}
+.dot3 i:nth-child(2){animation-delay:150ms}
+.dot3 i:nth-child(3){animation-delay:300ms}
+@keyframes blink{50%{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){
+.swap > *{animation:fadein 200ms ease both}
+@keyframes fadein{from{opacity:0}}
+.seg-ind{transition:none}
+}
+.sel-empty .err span.when-empty{display:inline}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 12px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #747775;color:#1F1F1F;font:500 14px/20px 'Google Sans',Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background-color 200ms ease,transform 160ms var(--ease)}
+.gbtn:active{transform:scale(.97)}
+.gslot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1px #C9CDD3;font:600 11px 'Instrument Sans',sans-serif;color:#6B707A;flex-shrink:0}
+.or{display:flex;align-items:center;gap:14px;font-size:13px;color:#5B606A}
+.or::before,.or::after{content:"";flex:1 1 auto;height:1px;background:#E2E4E8}
+.cmdk{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:999px;border:1px solid #E2E4E8;background:#FFFFFF;color:#5B606A;font:500 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.kbd{font:600 11px 'JetBrains Mono',ui-monospace,monospace;color:#4A4F59;background:#F1F2F4;border-radius:999px;padding:4px 8px}
+.slot{display:flex;align-items:center;gap:8px;white-space:nowrap;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1.5px dashed #C9CDD3;background:transparent;color:#4A4F59;font:600 13px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.ev{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#F6F7F5}
+@media (hover:hover) and (pointer:fine){
+.gbtn:hover{background:#F6F7F7}
+.cmdk:hover{border-color:#C9CDD3;color:#15171C}
+.slot:hover{border-color:#2440D6;color:#1A30A8}
+}
+</style></head><body><div id="root" class="cp" style="width: 1440px; min-height: 1000px; background: #F3F4F1; color: #15171C"><header style="background: #F3F4F1; border-bottom: 1px solid #E2E4E8"><div style="max-width: 1360px; margin: 0 auto; padding: 0 40px; height: 72px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px"><a href="admin.html" aria-label="CoursePath home" style="justify-self: start; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22 H13 L21 9 H25" stroke="#15171C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="5" cy="22" r="3.5" fill="#15171C"></circle><circle cx="25" cy="9" r="3.5" fill="#FFFFFF" stroke="#2440D6" stroke-width="3"></circle></svg><span class="display" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em">CoursePath</span></a><nav aria-label="Main" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E4E8"><a class="navpill on" href="admin.html" aria-current="page">Modules</a><a class="navpill" href="admin.html">Prerequisites</a><a class="navpill" href="admin.html">Students</a><a class="navpill" href="admin.html">Reports</a></nav><div style="justify-self: end; display: flex; align-items: center; gap: 14px"><button type="button" class="cmdk" aria-label="Search modules and pages" aria-keyshortcuts="Control+K"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Search</span><span class="kbd" aria-hidden="true">Ctrl K</span></button><span class="tag t-lock">Department admin</span><button type="button" aria-label="Account menu for Achieng Odhiambo" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid #E2E4E8; background: #FFFFFF; cursor: pointer; font: 600 14px 'Instrument Sans', system-ui, sans-serif; color: #15171C; white-space: nowrap"><span style="width: 34px; height: 34px; border-radius: 50%; background: #15171C; color: #FFFFFF; display: grid; place-items: center; font-size: 13px">AO</span>A. Odhiambo<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></div></header>
+<main style="max-width: 1360px; margin: 0 auto; padding: 40px 40px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<p class="sr" role="status"></p>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 70px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 class="h1">Modules</h1>
+<p class="sub">BSc Software Engineering catalogue. Changes reach every student's map straight away.</p>
+</div>
+<div style="display: flex; gap: 12px">
+<button type="button" class="btn btn-ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V5"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path></svg>Import CSV</button>
+<button type="button" class="btn btn-primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add module</button>
+</div>
+</div>
+
+
+
+<div style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; align-items: start">
+<section class="card" aria-label="Module list" style="grid-column: span 8; overflow: hidden">
+<div style="display: flex; gap: 12px; align-items: center; padding: 16px">
+<div style="position: relative; flex: 1 1 auto">
+<label for="ad-q" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Search modules</label>
+<span style="position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: #5B606A; display: flex"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg></span>
+<input class="input" id="ad-q" type="search" placeholder="Search by code or title" style="padding-left: 42px; height: 42px">
+</div>
+<div class="selwrap" style="width: 170px">
+<label for="ad-yr" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Filter by year</label>
+<select class="input" id="ad-yr" style="height: 42px"><option>All years</option><option>Year 1</option><option>Year 2</option><option>Year 3</option><option>Year 4</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div>
+</div>
+<table class="tbl">
+<thead><tr><th scope="col">Code</th><th scope="col">Title</th><th scope="col">Credits</th><th scope="col">Year</th><th scope="col">Prerequisites</th><th scope="col"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Actions</span></th></tr></thead>
+<tbody>
+<tr><td class="code">SWE1010</td><td>Introduction to Programming</td><td class="num">3</td><td>1</td><td><span class="hint">None</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE1010"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE2020</td><td>Object-Oriented Programming</td><td class="num">3</td><td>2</td><td><span class="pchip">SWE1010</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE2020"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE2030</td><td>Data Structures</td><td class="num">3</td><td>2</td><td><span style="display: flex; gap: 6px"><span class="pchip">SWE1010</span><span class="pchip">SWE1020</span></span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE2030"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE3030</td><td>Software Engineering Methods</td><td class="num">3</td><td>3</td><td><span style="display: flex; gap: 6px"><span class="pchip">SWE2020</span><span class="pchip">MTH2210</span></span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE3030"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr class="sel" aria-selected="true"><td class="code">SWE3050</td><td>Database Systems</td><td class="num">3</td><td>3</td><td><span class="pchip">SWE2030</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Editing SWE3050" style="color: #2440D6"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE3060</td><td>Human-Computer Interaction</td><td class="num">3</td><td>3</td><td><span class="pchip">SWE2020</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE3060"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE4040</td><td>Software Architecture</td><td class="num">3</td><td>4</td><td><span class="pchip">SWE3030</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE4040"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE4050</td><td>Cloud Computing</td><td class="num">3</td><td>4</td><td><span class="pchip">SWE3050</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE4050"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE4060</td><td>DevOps Practice</td><td class="num">3</td><td>4</td><td><span class="pchip">SWE4050</span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE4060"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+<tr><td class="code">SWE4900</td><td>Final Project</td><td class="num">3</td><td>4</td><td><span style="display: flex; gap: 6px"><span class="pchip">SWE4040</span><span class="pchip">SWE3050</span></span></td><td style="text-align: right"><button type="button" class="ibtn" aria-label="Edit SWE4900"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16v4z"></path></svg></button></td></tr>
+</tbody>
+</table>
+<div style="display: flex; justify-content: space-between; align-items: center; padding: 14px 16px; border-top: 1px solid #E2E4E8">
+<span class="hint">Showing 10 of 14 modules</span>
+<div style="display: flex; gap: 8px"><button type="button" class="btn btn-sm btn-ghost" disabled="disabled">Previous</button><button type="button" class="btn btn-sm btn-ghost">Next</button></div>
+</div>
+</section>
+
+<aside class="card" aria-labelledby="ed-h" style="grid-column: span 4; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center">
+<h2 id="ed-h" style="margin: 0; font-size: 17px; font-weight: 600">Edit <span class="mono">SWE3050</span></h2>
+<button type="button" class="ibtn" aria-label="Close editor"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button>
+</div>
+<form aria-label="Edit SWE3050" style="display: flex; flex-direction: column; gap: 16px">
+<div class="field"><label class="label" for="ed-code">Module code</label><input class="input mono" id="ed-code" type="text" value="SWE3050" readonly="readonly"></div>
+<div class="field"><label class="label" for="ed-title">Title</label><input class="input" id="ed-title" type="text" value="Database Systems"></div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 12px">
+<div class="field"><label class="label" for="ed-cr">Credits</label><input class="input" id="ed-cr" type="number" value="3" min="1" max="6"></div>
+<div class="field"><label class="label" for="ed-yr">Year</label><div class="selwrap"><select class="input" id="ed-yr"><option>Year 1</option><option>Year 2</option><option selected="selected">Year 3</option><option>Year 4</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div></div>
+</div>
+<fieldset style="margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 10px">
+<legend class="label" style="padding: 0; margin-bottom: 10px">Prerequisites</legend>
+<div style="display: flex; flex-wrap: wrap; gap: 8px">
+<span class="pchip" style="height: 30px; padding: 0 4px 0 10px; gap: 2px">SWE2030<button type="button" class="ibtn" aria-label="Remove SWE2030" style="width: 24px; height: 24px"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button></span>
+<span class="pchip" style="height: 30px; padding: 0 4px 0 10px; gap: 2px; background: #FDECE8; color: #A82E17; box-shadow: inset 0 0 0 1.5px #C2361C">SWE4060<button type="button" class="ibtn" aria-label="Remove SWE4060" style="width: 24px; height: 24px; color: #A82E17"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></button></span>
+</div>
+<div class="selwrap"><label for="ed-add" style="position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%)">Add a prerequisite</label><select class="input input-empty" id="ed-add"><option>Add a prerequisite</option><option>SWE2020</option><option>MTH2210</option></select><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></div>
+</fieldset>
+<div role="alert" style="display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: 14px; background: #FFF7F5; border: 1.5px solid #F0C9C0">
+<p style="margin: 0; display: flex; gap: 8px; align-items: center; font-size: 15px; font-weight: 600; color: #A82E17"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M12 7.5v5.5"></path><path d="M12 16.5v.01"></path></svg>This would create a loop</p>
+<svg viewBox="0 0 320 64" width="100%" aria-hidden="true" style="display: block">
+<g fill="none" stroke-width="3" stroke-linecap="round">
+<path d="M40 24 H150" stroke="#15171C"></path>
+<path d="M170 24 H280" stroke="#15171C"></path>
+<path d="M280 34 C280 60, 40 60, 40 34" stroke="#C2361C" stroke-dasharray="2 7"></path>
+</g>
+<circle cx="40" cy="24" r="8" fill="#FFFFFF" stroke="#15171C" stroke-width="3"></circle>
+<circle cx="160" cy="24" r="8" fill="#FFFFFF" stroke="#15171C" stroke-width="3"></circle>
+<circle cx="280" cy="24" r="8" fill="#FFFFFF" stroke="#C2361C" stroke-width="3"></circle>
+<g font-family="JetBrains Mono, monospace" font-size="11" font-weight="600" text-anchor="middle" fill="#15171C">
+<text x="40" y="8">SWE3050</text><text x="160" y="8">SWE4050</text><text x="280" y="8" fill="#A82E17">SWE4060</text>
+</g>
+</svg>
+<p style="margin: 0; font-size: 14px; line-height: 1.5; color: #A82E17">SWE4060 already depends on SWE3050 through SWE4050, so SWE3050 can't depend on SWE4060. Remove SWE4060 to save.</p>
+</div>
+<div style="display: flex; gap: 10px; margin-top: 2px">
+<button type="submit" class="btn btn-primary" disabled="disabled" style="flex: 1 1 auto">Save changes</button>
+<button type="button" class="btn btn-ghost">Cancel</button>
+</div>
+</form>
+</aside>
+</div>
+
+</main>
+</div></body></html>

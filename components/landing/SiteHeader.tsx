@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { LogoMark } from "./icons";
@@ -45,12 +46,12 @@ export function SiteHeader() {
           <span className="display text-[22px] font-bold tracking-[-0.02em]">CoursePath</span>
         </a>
         <div className="flex items-center gap-5 justify-self-end">
-          <a className="nav-link narrow:hidden" href="#signin">
+          <Link className="nav-link narrow:hidden" href="/sign-in">
             Sign in
-          </a>
-          <a className="btn btn-primary h-11 px-5 text-[15px]" href="#start">
+          </Link>
+          <Link className="btn btn-primary h-11 px-5 text-[15px]" href="/sign-up">
             Map my degree
-          </a>
+          </Link>
         </div>
       </div>
     </header>
