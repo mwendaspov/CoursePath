@@ -1,0 +1,244 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>CoursePath reference | Create account pop-up</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Roboto:wght@500&amp;display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#F3F4F1;color:#15171C;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:#2440D6}a:hover{color:#1A30A8}
+::selection{background:#2440D6;color:#FFFFFF}
+:focus-visible{outline:3px solid #2440D6;outline-offset:3px;border-radius:6px}
+html{scrollbar-color:#9AA0A9 #F3F4F1;scroll-behavior:smooth}
+.cp{--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.display{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;text-wrap:balance}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.btn{display:inline-flex;align-items:center;gap:10px;height:52px;padding:0 24px;border-radius:999px;font-weight:600;font-size:16px;text-decoration:none;white-space:nowrap;transition:transform 160ms var(--ease),background-color 200ms ease,box-shadow 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--accent);color:#FFFFFF}
+.btn-ghost{color:#15171C;box-shadow:inset 0 0 0 1.5px #15171C}
+.nav-link{color:#15171C;text-decoration:none;font-weight:500;font-size:15px;padding:10px 4px;text-underline-offset:6px;text-decoration-thickness:2px}
+@media (hover:hover) and (pointer:fine){
+.btn-primary:hover{background:#15171C;color:#FFFFFF}
+.btn-ghost:hover{background:#15171C;color:#FFFFFF}
+.btn:hover .arrow{transform:translateX(3px)}
+.nav-link:hover{color:#15171C;text-decoration:underline}
+}
+.arrow{transition:transform 200ms var(--ease)}
+.nav-link{text-transform:uppercase;font-size:13px;font-weight:600;letter-spacing:.06em}
+.mark-wipe{clip-path:inset(0 100% 0 0);transition:clip-path 600ms var(--ease)}
+.foot-link{color:#F0F2FF;text-decoration:none;text-underline-offset:5px;text-decoration-thickness:1.5px;transition:color 200ms ease}
+.foot ::selection{background:#FFFFFF;color:#15171C}
+.foot :focus-visible{outline-color:#FFFFFF}
+@media (hover:hover) and (pointer:fine){
+.mark:hover .mark-wipe{clip-path:inset(0 0 0 0)}
+.foot-link:hover{color:#FFFFFF;text-decoration:underline}
+}
+.panel{background-color:#FBFBFA;background-image:radial-gradient(circle,#D6D9DE 1.2px,transparent 1.3px);background-size:22px 22px}
+.dots{background-image:radial-gradient(circle,#CFD3D9 1.2px,transparent 1.3px);background-size:18px 18px}
+.w{opacity:1}
+.tangle{opacity:0}
+.caps{display:grid;gap:22px}
+
+@media (prefers-reduced-motion:no-preference){
+.motion .h-rise{animation:rise 800ms var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+.motion .h-draw{stroke-dasharray:1;animation:draw 900ms var(--ease-io) both;animation-delay:calc(var(--d,0) * 1ms)}
+.motion .h-stop{transform-box:fill-box;transform-origin:center;animation:pop 420ms var(--ease) both;animation-delay:calc(var(--d,0) * 1ms)}
+@keyframes rise{from{opacity:0;transform:translateY(16px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+@keyframes draw{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+
+@supports (animation-timeline: view()){
+.motion .nav{animation:navline linear both;animation-timeline:scroll(root);animation-range:0 160px}
+@keyframes navline{from{box-shadow:0 1px 0 rgba(21,23,28,0)}to{box-shadow:0 1px 0 rgba(21,23,28,.12)}}
+
+.motion .w{animation:lit linear both;animation-timeline:view();animation-range:cover 18% cover 40%}
+@keyframes lit{from{opacity:.14}to{opacity:1}}
+
+.motion .untangle{view-timeline-name:--untangle}
+.motion .tangle{animation:tangleout linear both;animation-timeline:--untangle;animation-range:contain 24% contain 46%}
+@keyframes tangleout{from{opacity:1;filter:blur(0)}to{opacity:0;filter:blur(6px)}}
+.motion .n{animation:settle linear both;animation-timeline:--untangle;animation-range:contain 26% contain 60%}
+@keyframes settle{from{translate:var(--fx) var(--fy)}to{translate:0 0}}
+.motion .clean{stroke-dasharray:1;animation:draw linear both;animation-timeline:--untangle}
+.motion .g1{animation-range:contain 50% contain 64%}
+.motion .g2{animation-range:contain 58% contain 72%}
+.motion .g3{animation-range:contain 66% contain 80%}
+.motion .crit{stroke-dasharray:1;animation:draw linear both;animation-timeline:--untangle;animation-range:contain 80% contain 94%}
+.motion .lvl{animation:fadeup linear both;animation-timeline:--untangle;animation-range:contain 82% contain 92%}
+@keyframes fadeup{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+.motion .caps .cap{grid-area:1/1}
+.motion .cap1{animation:c1 linear both;animation-timeline:--untangle;animation-range:contain 0% contain 100%}
+.motion .cap2{animation:c2 linear both;animation-timeline:--untangle;animation-range:contain 0% contain 100%}
+.motion .cap3{animation:c3 linear both;animation-timeline:--untangle;animation-range:contain 0% contain 100%}
+@keyframes c1{0%,22%{opacity:1;translate:0 0}29%,100%{opacity:0;translate:0 -12px}}
+@keyframes c2{0%,29%{opacity:0;translate:0 12px}36%,60%{opacity:1;translate:0 0}67%,100%{opacity:0;translate:0 -12px}}
+@keyframes c3{0%,67%{opacity:0;translate:0 12px}74%,100%{opacity:1;translate:0 0}}
+.motion .rail-fill{transform-origin:left center;animation:fill linear both;animation-timeline:--untangle;animation-range:contain 0% contain 100%}
+@keyframes fill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+
+.motion .reveal{animation:clipin linear both;animation-timeline:view();animation-range:entry 0% entry 70%}
+@keyframes clipin{from{clip-path:inset(16% 0 0 0 round 28px);opacity:.2;transform:translateY(48px)}to{clip-path:inset(0 0 0 0 round 28px);opacity:1;transform:none}}
+
+.motion .mark-rise{animation:markrise linear both;animation-timeline:view();animation-range:entry 10% entry 90%}
+@keyframes markrise{from{clip-path:inset(0 0 100% 0);transform:translateY(40%)}to{clip-path:inset(0 0 0 0);transform:none}}
+.motion .route-draw{stroke-dasharray:1;animation:draw linear both;animation-timeline:view();animation-range:cover 5% cover 55%}
+.motion .route-stop{transform-box:fill-box;transform-origin:center;animation:pop linear both;animation-timeline:view();animation-range:cover 40% cover 55%}
+}
+}
+
+@media (max-width:860px){
+.hero-grid{grid-template-columns:minmax(0,1fr) !important;gap:40px !important}
+.hero-title{font-size:48px !important}
+.statement{font-size:34px !important}
+.stage{grid-template-columns:minmax(0,1fr) !important;gap:24px !important;align-content:center}
+.stage-title{font-size:36px !important}
+.stage-map{order:-1}
+.cap{font-size:18px !important}
+.bento{grid-template-columns:minmax(0,1fr) !important}
+.bento > *{grid-column:auto !important}
+.close-title{font-size:44px !important}
+.nav-links{display:none !important}
+.nav-grid{grid-template-columns:minmax(0,1fr) auto !important}
+.logo{justify-self:start !important}
+.foot-pad{padding-left:20px !important;padding-right:20px !important}
+.foot-row{grid-template-columns:minmax(0,1fr) !important}
+.foot-mid{text-align:left !important}
+.foot-end{align-items:flex-start !important;justify-self:start !important}
+.wrap{padding-left:20px !important;padding-right:20px !important}
+}
+</style>
+<style>
+.m-back{position:absolute;inset:0;z-index:20;background:rgba(21,23,28,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+.m-dlg{position:absolute;inset:0;z-index:30;margin:auto;width:440px;max-width:calc(100% - 32px);height:fit-content;max-height:calc(100% - 48px);overflow:auto;padding:32px;border:0;border-radius:24px;background:#FFFFFF;color:#15171C;box-shadow:0 1px 0 rgba(21,23,28,.04),0 32px 80px -24px rgba(21,23,28,.45);box-sizing:border-box;font-family:'Instrument Sans',system-ui,sans-serif;display:flex;flex-direction:column;gap:20px;transform-origin:center}
+.m-x{position:absolute;top:16px;right:16px;width:36px;height:36px;border-radius:999px;display:grid;place-items:center;color:#4A4F59;transition:background-color 200ms ease,color 200ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.m-x:active{transform:scale(.94)}
+.m-h{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;font-size:28px;line-height:1.1;font-weight:700;letter-spacing:-0.02em}
+.m-sub{margin:0;font-size:15px;line-height:1.5;color:#4A4F59}
+.m-field{display:flex;flex-direction:column;gap:8px}
+.m-label{font-size:14px;font-weight:600;color:#15171C}
+.m-input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #C9CDD3;background:#FFFFFF;font:400 15px 'Instrument Sans',system-ui,sans-serif;color:#15171C;caret-color:#2440D6;box-sizing:border-box;transition:border-color 160ms ease,box-shadow 160ms ease}
+.m-input:focus{outline:none;border-color:#2440D6;box-shadow:0 0 0 3px rgba(36,64,214,.18)}
+.m-hint{margin:0;font-size:13px;line-height:1.45;color:#5B606A}
+.m-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;height:48px;border-radius:999px;background:#2440D6;color:#FFFFFF;font:600 15px 'Instrument Sans',system-ui,sans-serif;text-decoration:none;box-sizing:border-box;transition:background-color 200ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.m-btn:active{transform:scale(.97)}
+.m-g{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 12px;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #747775;color:#1F1F1F;font:500 14px/20px 'Google Sans',Roboto,Arial,sans-serif;text-decoration:none;box-sizing:border-box;transition:background-color 200ms ease,transform 160ms cubic-bezier(.23,1,.32,1)}
+.m-g:active{transform:scale(.97)}
+.m-gslot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1px #C9CDD3;font:600 11px 'Instrument Sans',sans-serif;color:#6B707A}
+.m-or{display:flex;align-items:center;gap:14px;font-size:13px;color:#5B606A}
+.m-or::before,.m-or::after{content:"";flex:1 1 auto;height:1px;background:#E2E4E8}
+.m-link{color:#2440D6;font-weight:600;text-decoration:none}
+.m-url{position:absolute;z-index:30;bottom:20px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:8px;height:32px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.92);font:500 13px 'JetBrains Mono',ui-monospace,monospace;color:#15171C;box-shadow:0 4px 16px -6px rgba(21,23,28,.4)}
+@media (hover:hover) and (pointer:fine){
+.m-x:hover{background:#EEF0F2;color:#15171C}
+.m-btn:hover{background:#15171C;color:#FFFFFF}
+.m-g:hover{background:#F6F7F7}
+.m-link:hover{text-decoration:underline;text-underline-offset:3px}
+}
+@media (prefers-reduced-motion:no-preference){
+.m-back{animation:mfade 200ms ease-out both}
+.m-dlg{animation:mpop 220ms cubic-bezier(.23,1,.32,1) both}
+@keyframes mfade{from{opacity:0}}
+@keyframes mpop{from{opacity:0;transform:scale(.96)}}
+}
+@media (prefers-reduced-motion:reduce){
+.m-dlg{animation:mfade 160ms ease both}
+@keyframes mfade{from{opacity:0}}
+}
+</style></head><body><div id="root"><div style="position: relative; width: 1440px; height: 900px; overflow: hidden; background: #F3F4F1">
+<div aria-hidden="true" inert="inert">
+<div class="cp still" style="--accent: #2440D6; width: 100%; min-width: 360px; background: #F3F4F1; color: #15171C; overflow-x: clip">
+
+<header class="nav" style="position: sticky; top: 0; z-index: 10; background: #F3F4F1">
+<div class="wrap nav-grid" style="max-width: 1320px; margin: 0 auto; padding: 0 56px; height: 76px; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px; box-sizing: border-box">
+<nav class="nav-links" aria-label="Primary" style="display: flex; align-items: center; gap: 28px; justify-self: start">
+<a class="nav-link" href="#how">How it works</a>
+<a class="nav-link" href="#features">Features</a>
+</nav>
+<a class="logo" href="#top" aria-label="CoursePath home" style="justify-self: center; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C">
+<svg width="30" height="30" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22 H13 L21 9 H25" stroke="#15171C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="5" cy="22" r="3.5" fill="#15171C"></circle><circle cx="25" cy="9" r="3.5" fill="#FFFFFF" stroke="var(--accent)" stroke-width="3"></circle></svg>
+<span class="display" style="font-size: 22px; font-weight: 700; letter-spacing: -0.02em">CoursePath</span>
+</a>
+<div style="justify-self: end; display: flex; align-items: center; gap: 20px">
+<a class="nav-link nav-links" href="sign-in-modal.html">Sign in</a>
+<a class="btn btn-primary" href="sign-up-modal.html" style="height: 44px; padding: 0 20px; font-size: 15px">Map my degree</a>
+</div>
+</div>
+</header>
+
+<section id="top" class="wrap" style="max-width: 1320px; margin: 0 auto; padding: 72px 56px 96px; box-sizing: border-box; min-height: min(100vh, 860px); display: flex; align-items: center">
+<div class="hero-grid" style="display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 64px; align-items: center; width: 100%">
+<div style="display: flex; flex-direction: column; gap: 28px">
+<h1 class="display hero-title h-rise" style="--d: 0; margin: 0; font-size: 76px; line-height: 0.98; font-weight: 700; letter-spacing: -0.035em">Every prerequisite, on one map.</h1>
+<p class="h-rise" style="--d: 90; margin: 0; font-size: 20px; line-height: 1.55; color: #4A4F59; max-width: 44ch">CoursePath draws your prerequisite chains as a route, so you register for the right modules the first time.</p>
+<div class="h-rise" style="--d: 180; display: flex; flex-wrap: wrap; gap: 12px">
+<a class="btn btn-primary" href="sign-up-modal.html">Map my degree <svg class="arrow" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+<a class="btn btn-ghost" href="#how">See how it works</a>
+</div>
+</div>
+
+<figure style="margin: 0; display: flex; flex-direction: column; gap: 16px">
+<div class="panel h-rise" style="--d: 120; border-radius: 28px; box-shadow: 0 1px 0 rgba(21,23,28,.06), 0 24px 60px -28px rgba(21,23,28,.28); border: 1px solid #E2E4E8; padding: 20px">
+<svg viewBox="0 0 660 460" width="100%" role="img" aria-label="Sample prerequisite map. SWE1010, SWE2020, MTH1109 and MTH2210 are completed. SWE3030 is ready to take. SWE4040, SWE4900 and SWE3050 are locked." style="display: block; overflow: visible">
+<g fill="none" stroke-linecap="round" stroke-linejoin="round">
+<path class="h-draw" style="--d: 200" pathLength="1" d="M60 380 H220 L300 300 H380 L460 220 H540 V100" stroke="#D3D6DB" stroke-width="12"></path>
+<path class="h-draw" style="--d: 260" pathLength="1" d="M60 180 H240 L360 300 H380" stroke="#D3D6DB" stroke-width="12"></path>
+<path class="h-draw" style="--d: 320" pathLength="1" d="M380 300 L460 380 H580" stroke="#D3D6DB" stroke-width="12"></path>
+<path class="h-draw" style="--d: 420" pathLength="1" d="M60 380 H220" stroke="#15171C" stroke-width="12"></path>
+<path class="h-draw" style="--d: 440" pathLength="1" d="M60 180 H170" stroke="#15171C" stroke-width="12"></path>
+<path class="h-draw" style="--d: 620" pathLength="1" d="M220 380 L300 300 H380" stroke="var(--accent)" stroke-width="12"></path>
+<path class="h-draw" style="--d: 640" pathLength="1" d="M170 180 H240 L360 300 H380" stroke="var(--accent)" stroke-width="12"></path>
+</g>
+<g>
+<circle class="h-stop" style="--d: 500" cx="60" cy="380" r="11" fill="#15171C"></circle>
+<circle class="h-stop" style="--d: 540" cx="220" cy="380" r="11" fill="#15171C"></circle>
+<circle class="h-stop" style="--d: 500" cx="60" cy="180" r="11" fill="#15171C"></circle>
+<circle class="h-stop" style="--d: 540" cx="170" cy="180" r="11" fill="#15171C"></circle>
+<circle class="h-stop" style="--d: 900" cx="380" cy="300" r="28" fill="var(--accent)" opacity="0.14"></circle>
+<circle class="h-stop" style="--d: 860" cx="380" cy="300" r="15" fill="#FFFFFF" stroke="var(--accent)" stroke-width="5"></circle>
+<circle class="h-stop" style="--d: 700" cx="540" cy="220" r="10" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="4"></circle>
+<circle class="h-stop" style="--d: 740" cx="540" cy="100" r="10" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="4"></circle>
+<circle class="h-stop" style="--d: 720" cx="580" cy="380" r="10" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="4"></circle>
+</g>
+<g class="mono h-rise" style="--d: 760" font-size="14" font-weight="600" fill="#15171C">
+<text x="60" y="420" text-anchor="middle">SWE1010</text>
+<text x="220" y="420" text-anchor="middle">SWE2020</text>
+<text x="60" y="152" text-anchor="middle">MTH1109</text>
+<text x="170" y="152" text-anchor="middle">MTH2210</text>
+<text x="408" y="296" fill="var(--accent)" font-size="16">SWE3030</text>
+<text x="408" y="318" fill="var(--accent)" font-family="Instrument Sans, sans-serif" font-weight="500" font-size="13">Ready to take</text>
+<text x="560" y="226" fill="#6B707A">SWE4040</text>
+<text x="560" y="106" fill="#6B707A">SWE4900</text>
+<text x="580" y="420" text-anchor="middle" fill="#6B707A">SWE3050</text>
+</g>
+</svg>
+</div>
+<figcaption class="h-rise" style="--d: 300; display: flex; flex-wrap: wrap; align-items: center; gap: 22px; font-size: 14px; color: #4A4F59">
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="6" fill="#15171C"></circle></svg>Completed</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#FFFFFF" stroke="var(--accent)" stroke-width="3"></circle></svg>Ready to take</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true"><circle cx="7" cy="7" r="5" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="2.5"></circle></svg>Locked</span>
+<span style="margin-left: auto; color: #6B707A">Sample route. Module codes are illustrative.</span>
+</figcaption>
+</figure>
+</div>
+</section>
+</div>
+</div>
+<div class="m-back"></div>
+<span class="m-url" aria-hidden="true"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="#5B606A" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg>coursepath.app/sign-up</span>
+<dialog open="open" class="m-dlg" aria-modal="true" aria-labelledby="m-title">
+<a class="m-x" href="../coursepath-landing-reference.html" aria-label="Close create account"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12"></path><path d="M18 6L6 18"></path></svg></a>
+<div style="display: flex; flex-direction: column; gap: 10px">
+<svg width="32" height="32" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22 H13 L21 9 H25" stroke="#15171C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="5" cy="22" r="3.5" fill="#15171C"></circle><circle cx="25" cy="9" r="3.5" fill="#FFFFFF" stroke="#2440D6" stroke-width="3"></circle></svg>
+<h2 id="m-title" class="m-h">Map your degree</h2>
+<p class="m-sub">Create your account first. You'll add your programme and year on the next step.</p>
+</div>
+<a class="m-g" href="welcome.html"><span class="m-gslot" aria-hidden="true" title="Official Google G goes here">G</span>Sign up with Google</a>
+<div class="m-or" role="separator">or use your email</div>
+<form aria-label="Create account with email" style="display: flex; flex-direction: column; gap: 16px">
+<div class="m-field"><label class="m-label" for="m-name">Full name</label><input class="m-input" id="m-name" type="text" value="Wanjiru Kamau" autocomplete="name"></div>
+<div class="m-field"><label class="m-label" for="m-email">USIU email</label><input class="m-input" id="m-email" type="email" value="wkamau@usiu.ac.ke" autocomplete="email"></div>
+<div class="m-field"><label class="m-label" for="m-pw">Password</label><input class="m-input" id="m-pw" type="password" value="routeplanner" autocomplete="new-password" aria-describedby="m-pw-hint"><p class="m-hint" id="m-pw-hint">At least 8 characters.</p></div>
+<a class="m-btn" href="welcome.html" style="margin-top: 4px">Create account</a>
+</form>
+<p style="margin: 0; font-size: 14px; color: #4A4F59; text-align: center">Already have an account? <a class="m-link" href="sign-in-modal.html">Sign in</a></p>
+</dialog>
+</div></div></body></html>

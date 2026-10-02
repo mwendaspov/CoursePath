@@ -1,0 +1,219 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>CoursePath reference | Credit report</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Roboto:wght@500&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#F3F4F1;color:#15171C;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{scrollbar-color:#B9BDC4 #F3F4F1}
+a{color:#2440D6}a:hover{color:#1A30A8}
+::selection{background:#2440D6;color:#FFFFFF}
+:focus-visible{outline:3px solid #2440D6;outline-offset:3px;border-radius:6px}
+.cp{--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.display{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;text-wrap:balance}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.h1{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-0.025em}
+.sub{margin:0;font-size:16px;line-height:1.5;color:#4A4F59}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;font:600 15px 'Instrument Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;transition:transform 160ms var(--ease),background-color 200ms ease,color 200ms ease,box-shadow 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#2440D6;color:#FFFFFF}
+.btn-ghost{background:transparent;color:#15171C;box-shadow:inset 0 0 0 1.5px #C9CDD3}
+.btn-sm{height:36px;padding:0 14px;font-size:14px;gap:6px}
+.btn[disabled]{background:#E6E8EB;color:#5B606A;box-shadow:none;cursor:not-allowed;transform:none}
+.btn[aria-busy="true"]{cursor:progress}
+.ibtn{width:36px;height:36px;border-radius:999px;border:0;background:transparent;display:inline-grid;place-items:center;color:#4A4F59;cursor:pointer;transition:background-color 200ms ease,color 200ms ease,transform 160ms var(--ease)}
+.ibtn:active{transform:scale(.94)}
+.navpill{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:#4A4F59;text-decoration:none}
+.navpill.on{background:#15171C;color:#FFFFFF}
+
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E2E4E8}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:var(--w);border-radius:999px;background:#15171C;transform:translateX(calc(var(--k, 0) * var(--w)));transition:transform 240ms var(--ease-io)}
+.segbtn{position:relative;z-index:1;width:var(--w);height:36px;padding:0;border-radius:999px;border:0;background:transparent;font:600 14px 'Instrument Sans',system-ui,sans-serif;color:#4A4F59;cursor:pointer;transition:color 200ms ease}
+.segbtn.on{color:#FFFFFF}
+
+@media (hover:hover) and (pointer:fine){
+.btn-primary:hover{background:#15171C;color:#FFFFFF}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px #15171C;color:#15171C}
+.btn[disabled]:hover{background:#E6E8EB;color:#5B606A}
+.ibtn:hover{background:#EEF0F2;color:#15171C}
+.navpill:hover{background:#EEF0F2;color:#15171C}
+.navpill.on:hover{background:#15171C;color:#FFFFFF}
+.segbtn:hover{color:#15171C}
+.segbtn.on:hover{color:#FFFFFF}
+.row-h:hover{background:#F8F8F6}
+}
+
+.card{background:#FFFFFF;border:1px solid #E2E4E8;border-radius:20px;box-sizing:border-box}
+.dots{background-image:radial-gradient(circle,#D6D9DE 1.2px,transparent 1.3px);background-size:20px 20px}
+.hair{border-top:1px solid #EEF0F2}
+.field{display:flex;flex-direction:column;gap:8px}
+.label{font-size:14px;font-weight:600;color:#15171C}
+.hint{font-size:13px;line-height:1.45;color:#5B606A}
+.input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #C9CDD3;background:#FFFFFF;font:400 15px 'Instrument Sans',system-ui,sans-serif;color:#15171C;caret-color:#2440D6;box-sizing:border-box;transition:border-color 160ms ease,box-shadow 160ms ease}
+.input::placeholder{color:#6B707A}
+.input:focus{outline:none;border-color:#2440D6;box-shadow:0 0 0 3px rgba(36,64,214,.18)}
+.input[readonly]{background:#F6F7F5;color:#4A4F59}
+.input-err{border-color:#C2361C;background:#FFF7F5}
+.input-err:focus{border-color:#C2361C;box-shadow:0 0 0 3px rgba(194,54,28,.18)}
+.input-empty{color:#6B707A}
+.selwrap{position:relative}
+.selwrap select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
+.selwrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#4A4F59}
+.err{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:13px;line-height:1.45;color:#A82E17}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-done{background:#15171C;color:#FFFFFF}
+.t-enr{background:#FFFFFF;color:#15171C;box-shadow:inset 0 0 0 1.5px #15171C}
+.t-ready{background:#E8ECFD;color:#1A30A8}
+.t-lock{background:#EEF0F2;color:#4A4F59}
+.bar{display:flex;height:10px;border-radius:5px;background:#E6E8EB;overflow:hidden}
+.bar > div{height:100%}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;font-weight:600}
+.pchip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:#F1F2F4;font:600 12px 'JetBrains Mono',ui-monospace,monospace;color:#15171C}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;font-weight:600;color:#5B606A;padding:12px 16px;border-bottom:1px solid #E2E4E8;background:#FAFAF9}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EEF0F2;vertical-align:middle;height:24px}
+.tbl tr.sel td{background:#EEF1FD}
+.tbl tr:last-child td{border-bottom:0}
+
+.sk{display:block;position:relative;overflow:hidden;background:#E9EBEE;border-radius:6px;flex-shrink:0}
+.sk-pill{border-radius:999px}
+.sk-circ{border-radius:50%}
+.sk::after,.sweep::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.sweep{position:relative;overflow:hidden}
+
+.when-empty,.when-pending{display:none}
+.sel-empty .when-full{display:none}
+.sel-empty .when-empty{display:block}
+.sel-empty span.when-empty,.sel-empty button.when-empty,.sel-empty a.when-empty{display:inline-flex}
+.st-pending .when-idle{display:none}
+.st-pending .when-pending{display:inline-flex}
+.f-ready .lk{display:none}
+.f-lock .rdy{display:none}
+.nc{transition:opacity 220ms ease}
+.v-crit .nc{opacity:.14}
+
+.dot3{display:inline-flex;gap:4px}
+.dot3 i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.35}
+
+@media (prefers-reduced-motion:no-preference){
+.sk::after,.sweep::after{animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.swap > *{animation:swapin 240ms var(--ease) both;animation-delay:calc(var(--i, 0) * 45ms)}
+@keyframes swapin{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.grow-x{transform-origin:left center;animation:growx 560ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 60ms)}
+@keyframes growx{from{transform:scaleX(0)}}
+.grow-y{transform-box:fill-box;transform-origin:center bottom;animation:growy 520ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 40ms)}
+@keyframes growy{from{transform:scaleY(0)}}
+.arc{animation:arc 700ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 1ms)}
+@keyframes arc{from{stroke-dasharray:0 600}}
+.shake{animation:shake 360ms var(--ease) both}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
+.dot3 i{animation:blink 1s ease-in-out infinite}
+.dot3 i:nth-child(2){animation-delay:150ms}
+.dot3 i:nth-child(3){animation-delay:300ms}
+@keyframes blink{50%{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){
+.swap > *{animation:fadein 200ms ease both}
+@keyframes fadein{from{opacity:0}}
+.seg-ind{transition:none}
+}
+.sel-empty .err span.when-empty{display:inline}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 12px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #747775;color:#1F1F1F;font:500 14px/20px 'Google Sans',Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background-color 200ms ease,transform 160ms var(--ease)}
+.gbtn:active{transform:scale(.97)}
+.gslot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1px #C9CDD3;font:600 11px 'Instrument Sans',sans-serif;color:#6B707A;flex-shrink:0}
+.or{display:flex;align-items:center;gap:14px;font-size:13px;color:#5B606A}
+.or::before,.or::after{content:"";flex:1 1 auto;height:1px;background:#E2E4E8}
+.cmdk{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:999px;border:1px solid #E2E4E8;background:#FFFFFF;color:#5B606A;font:500 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.kbd{font:600 11px 'JetBrains Mono',ui-monospace,monospace;color:#4A4F59;background:#F1F2F4;border-radius:999px;padding:4px 8px}
+.slot{display:flex;align-items:center;gap:8px;white-space:nowrap;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1.5px dashed #C9CDD3;background:transparent;color:#4A4F59;font:600 13px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.ev{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#F6F7F5}
+@media (hover:hover) and (pointer:fine){
+.gbtn:hover{background:#F6F7F7}
+.cmdk:hover{border-color:#C9CDD3;color:#15171C}
+.slot:hover{border-color:#2440D6;color:#1A30A8}
+}
+</style></head><body><div id="root" class="cp" style="width: 1440px; min-height: 1000px; background: #F3F4F1; color: #15171C"><header style="background: #F3F4F1; border-bottom: 1px solid #E2E4E8"><div style="max-width: 1360px; margin: 0 auto; padding: 0 40px; height: 72px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px"><a href="dashboard.html" aria-label="CoursePath home" style="justify-self: start; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22 H13 L21 9 H25" stroke="#15171C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="5" cy="22" r="3.5" fill="#15171C"></circle><circle cx="25" cy="9" r="3.5" fill="#FFFFFF" stroke="#2440D6" stroke-width="3"></circle></svg><span class="display" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em">CoursePath</span></a><nav aria-label="Main" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E4E8"><a class="navpill" href="dashboard.html">Dashboard</a><a class="navpill" href="map.html">Prerequisite map</a><a class="navpill" href="register.html">Register</a><a class="navpill on" href="report.html" aria-current="page">Credit report</a></nav><div style="justify-self: end; display: flex; align-items: center; gap: 14px"><button type="button" class="cmdk" aria-label="Search modules and pages" aria-keyshortcuts="Control+K"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Search</span><span class="kbd" aria-hidden="true">Ctrl K</span></button><button type="button" aria-label="Account menu for Wanjiru Kamau" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid #E2E4E8; background: #FFFFFF; cursor: pointer; font: 600 14px 'Instrument Sans', system-ui, sans-serif; color: #15171C; white-space: nowrap"><span style="width: 34px; height: 34px; border-radius: 50%; background: #15171C; color: #FFFFFF; display: grid; place-items: center; font-size: 13px">WK</span>Wanjiru K.<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></div></header>
+<main style="max-width: 1360px; margin: 0 auto; padding: 40px 40px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 28px">
+<p class="sr" role="status"></p>
+<div style="display: flex; justify-content: space-between; align-items: flex-end; gap: 24px; min-height: 70px">
+<div style="display: flex; flex-direction: column; gap: 8px">
+<h1 class="h1">Credit report</h1>
+<p class="sub">Wanjiru Kamau, student ID 667812, BSc Software Engineering</p>
+</div>
+<div style="display: flex; align-items: center; gap: 12px">
+<span class="hint">Updated 2 Oct 2026</span>
+<button type="button" class="btn btn-ghost"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 9V4h10v5"></path><rect x="4" y="9" width="16" height="7" rx="2"></rect><path d="M7 14h10v6H7z"></path></svg>Print</button>
+<button type="button" class="btn btn-primary"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11"></path><path d="M7 11l5 5 5-5"></path><path d="M5 20h14"></path></svg>Export PDF</button>
+</div>
+</div>
+
+
+
+
+<div class="swap" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px">
+
+<section class="card" aria-labelledby="ov-h" style="--i: 0; grid-column: span 5; padding: 28px; display: flex; flex-direction: column; gap: 20px">
+<h2 id="ov-h" class="h2">Progress to graduation</h2>
+<div style="display: flex; align-items: center; gap: 32px">
+<svg viewBox="0 0 220 220" width="220" height="220" role="img" aria-label="78 of 124 credits completed, 6 in progress, 40 remaining." style="display: block; flex-shrink: 0"><circle cx="110.0" cy="110.0" r="90" fill="none" stroke="#E6E8EB" stroke-width="18"></circle><g transform="rotate(-90 110.0 110.0)"><circle class="arc" cx="110.0" cy="110.0" r="90" fill="none" stroke="#15171C" stroke-width="18" stroke-dasharray="351.71 565.49"></circle><circle class="arc" style="--d: 560" cx="110.0" cy="110.0" r="90" fill="none" stroke="#2440D6" stroke-width="18" stroke-dasharray="23.36 565.49" stroke-dashoffset="-355.71"></circle></g><text x="110.0" y="120.0" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="52" font-weight="600" letter-spacing="-1.5" fill="#15171C">78</text><text x="110.0" y="146.0" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="14" fill="#4A4F59">of 124 credits</text></svg>
+<ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 16px; font-size: 15px">
+<li style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; color: #4A4F59"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#15171C"></rect></svg>Completed</span><span class="num" style="font-size: 22px; font-weight: 600">78</span></li>
+<li style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; color: #4A4F59"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#2440D6"></rect></svg>In progress</span><span class="num" style="font-size: 22px; font-weight: 600">6</span></li>
+<li style="display: flex; flex-direction: column; gap: 2px"><span style="display: flex; align-items: center; gap: 8px; color: #4A4F59"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#E6E8EB"></rect></svg>Remaining</span><span class="num" style="font-size: 22px; font-weight: 600">40</span></li>
+</ul>
+</div>
+<p style="margin: 0; font-size: 15px; line-height: 1.55; color: #4A4F59">Expected graduation: <strong style="color: #15171C">Spring 2028</strong>, at about 15 credits a semester.</p>
+</section>
+
+<section class="card" aria-labelledby="rq-h" style="--i: 1; grid-column: span 7; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<h2 id="rq-h" class="h2">By requirement</h2>
+<div style="display: flex; flex-direction: column; gap: 22px">
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">Core software engineering</span><span class="mono num" style="font-size: 14px">42 / 75</span>
+<div class="bar" style="grid-column: 1 / -1; height: 8px"><div class="grow-x" style="--d: 0; width: 56%; background: #15171C"></div><div class="grow-x" style="--d: 4; width: 8%; background: #2440D6"></div></div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">Mathematics</span><span class="mono num" style="font-size: 14px">12 / 15</span>
+<div class="bar" style="grid-column: 1 / -1; height: 8px"><div class="grow-x" style="--d: 1; width: 80%; background: #15171C"></div></div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">General education</span><span class="mono num" style="font-size: 14px">24 / 25</span>
+<div class="bar" style="grid-column: 1 / -1; height: 8px"><div class="grow-x" style="--d: 2; width: 96%; background: #15171C"></div></div>
+</div>
+<div style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px 16px; align-items: baseline">
+<span style="font-size: 15px; font-weight: 600">Electives</span><span class="mono num" style="font-size: 14px">0 / 9</span>
+<div class="bar" style="grid-column: 1 / -1; height: 8px"></div>
+<span class="hint" style="grid-column: 1 / -1">None taken yet.</span>
+</div>
+</div>
+</section>
+
+<section class="card" aria-labelledby="sm-h" style="--i: 2; grid-column: span 7; padding: 28px; display: flex; flex-direction: column; gap: 18px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="sm-h" class="h2">Credits by semester</h2>
+<div style="display: flex; gap: 18px; font-size: 13px; color: #4A4F59">
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#15171C"></rect></svg>Earned</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect x="1" y="1" width="8" height="8" rx="2" fill="#E8ECFD" stroke="#2440D6" stroke-width="2"></rect></svg>In progress</span>
+</div>
+</div>
+<svg viewBox="0 0 640 270" width="100%" role="img" aria-label="Credits earned per semester: Fall 24 15, Spring 25 15, Summer 25 6, Fall 25 15, Spring 26 15, Summer 26 12, Fall 26 6 in progress." style="display: block"><defs><pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" fill="#E8ECFD"></rect><rect width="3" height="7" fill="#2440D6"></rect></pattern></defs><line x1="44" x2="628" y1="214.0" y2="214.0" stroke="#C9CDD3" stroke-width="1"></line><text x="32" y="218.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#6B707A">0</text><line x1="44" x2="628" y1="149.3" y2="149.3" stroke="#EEF0F2" stroke-width="1"></line><text x="32" y="153.3" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#6B707A">6</text><line x1="44" x2="628" y1="84.7" y2="84.7" stroke="#EEF0F2" stroke-width="1"></line><text x="32" y="88.7" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#6B707A">12</text><line x1="44" x2="628" y1="20.0" y2="20.0" stroke="#EEF0F2" stroke-width="1"></line><text x="32" y="24.0" text-anchor="end" font-family="JetBrains Mono, monospace" font-size="12" fill="#6B707A">18</text><path class="grow-y" style="--d: 0" d="M65.7 214 V58.3 Q65.7 52.3 71.7 52.3 H99.7 Q105.7 52.3 105.7 58.3 V214 Z" fill="#15171C"></path><text x="85.7" y="44.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">15</text><text x="85.7" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Fall 24</text><path class="grow-y" style="--d: 1" d="M149.1 214 V58.3 Q149.1 52.3 155.1 52.3 H183.1 Q189.1 52.3 189.1 58.3 V214 Z" fill="#15171C"></path><text x="169.1" y="44.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">15</text><text x="169.1" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Spring 25</text><path class="grow-y" style="--d: 2" d="M232.6 214 V155.3 Q232.6 149.3 238.6 149.3 H266.6 Q272.6 149.3 272.6 155.3 V214 Z" fill="#15171C"></path><text x="252.6" y="141.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">6</text><text x="252.6" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Summer 25</text><path class="grow-y" style="--d: 3" d="M316.0 214 V58.3 Q316.0 52.3 322.0 52.3 H350.0 Q356.0 52.3 356.0 58.3 V214 Z" fill="#15171C"></path><text x="336.0" y="44.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">15</text><text x="336.0" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Fall 25</text><path class="grow-y" style="--d: 4" d="M399.4 214 V58.3 Q399.4 52.3 405.4 52.3 H433.4 Q439.4 52.3 439.4 58.3 V214 Z" fill="#15171C"></path><text x="419.4" y="44.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">15</text><text x="419.4" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Spring 26</text><path class="grow-y" style="--d: 5" d="M482.9 214 V90.7 Q482.9 84.7 488.9 84.7 H516.9 Q522.9 84.7 522.9 90.7 V214 Z" fill="#15171C"></path><text x="502.9" y="76.7" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">12</text><text x="502.9" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Summer 26</text><path class="grow-y" style="--d: 6" d="M566.3 214 V155.3 Q566.3 149.3 572.3 149.3 H600.3 Q606.3 149.3 606.3 155.3 V214 Z" fill="url(#hatch)"></path><text x="586.3" y="141.3" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="12" font-weight="600" fill="#15171C">6</text><text x="586.3" y="238" text-anchor="middle" font-family="Instrument Sans, sans-serif" font-size="12.5" fill="#4A4F59">Fall 26</text></svg>
+</section>
+
+<section class="card" aria-labelledby="nx-h" style="--i: 3; grid-column: span 5; padding: 28px; display: flex; flex-direction: column">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px; padding-bottom: 14px">
+<h2 id="nx-h" class="h2">Next on your route</h2>
+<a href="map.html" style="font-size: 14px; font-weight: 600; text-decoration: none">All remaining modules</a>
+</div>
+<ul style="list-style: none; margin: 0; padding: 0">
+<li class="hair" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0"><span style="display: flex; flex-direction: column; gap: 2px"><span class="code" style="font-size: 13px">SWE3030</span><span style="font-size: 14px">Software Engineering Methods</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="tag t-ready">Ready</span><span class="hint">Spring 2027</span></span></li>
+<li class="hair" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0"><span style="display: flex; flex-direction: column; gap: 2px"><span class="code" style="font-size: 13px">SWE3040</span><span style="font-size: 14px">Web Application Development</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="tag t-ready">Ready</span><span class="hint">Spring 2027</span></span></li>
+<li class="hair" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0"><span style="display: flex; flex-direction: column; gap: 2px"><span class="code" style="font-size: 13px">SWE4040</span><span style="font-size: 14px">Software Architecture</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="tag t-lock">Locked</span><span class="hint">Earliest Fall 2027</span></span></li>
+<li class="hair" style="display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 14px 0 0"><span style="display: flex; flex-direction: column; gap: 2px"><span class="code" style="font-size: 13px">SWE4900</span><span style="font-size: 14px">Final Project</span></span><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 4px"><span class="tag t-lock">Locked</span><span class="hint">Earliest Spring 2028</span></span></li>
+</ul>
+</section>
+
+</div>
+
+</main>
+</div></body></html>

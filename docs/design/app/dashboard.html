@@ -1,0 +1,267 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=1440"><title>CoursePath reference | Dashboard</title><link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="anonymous">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700&amp;family=Instrument+Sans:wght@400;500;600&amp;family=JetBrains+Mono:wght@500;600&amp;family=Roboto:wght@500&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#F3F4F1;color:#15171C;font-family:'Instrument Sans',system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+html{scrollbar-color:#B9BDC4 #F3F4F1}
+a{color:#2440D6}a:hover{color:#1A30A8}
+::selection{background:#2440D6;color:#FFFFFF}
+:focus-visible{outline:3px solid #2440D6;outline-offset:3px;border-radius:6px}
+.cp{--ease:cubic-bezier(.23,1,.32,1);--ease-io:cubic-bezier(.77,0,.175,1)}
+.display{font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;text-wrap:balance}
+.mono{font-family:'JetBrains Mono',ui-monospace,monospace}
+.num{font-variant-numeric:tabular-nums}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;margin:0}
+.h1{margin:0;font-family:'Bricolage Grotesque',system-ui,sans-serif;font-variation-settings:'opsz' 96;font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-0.025em}
+.sub{margin:0;font-size:16px;line-height:1.5;color:#4A4F59}
+.h2{margin:0;font-size:16px;font-weight:600;line-height:1.3}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:44px;padding:0 20px;border-radius:999px;border:0;font:600 15px 'Instrument Sans',system-ui,sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer;box-sizing:border-box;transition:transform 160ms var(--ease),background-color 200ms ease,color 200ms ease,box-shadow 200ms ease}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:#2440D6;color:#FFFFFF}
+.btn-ghost{background:transparent;color:#15171C;box-shadow:inset 0 0 0 1.5px #C9CDD3}
+.btn-sm{height:36px;padding:0 14px;font-size:14px;gap:6px}
+.btn[disabled]{background:#E6E8EB;color:#5B606A;box-shadow:none;cursor:not-allowed;transform:none}
+.btn[aria-busy="true"]{cursor:progress}
+.ibtn{width:36px;height:36px;border-radius:999px;border:0;background:transparent;display:inline-grid;place-items:center;color:#4A4F59;cursor:pointer;transition:background-color 200ms ease,color 200ms ease,transform 160ms var(--ease)}
+.ibtn:active{transform:scale(.94)}
+.navpill{display:inline-flex;align-items:center;height:38px;padding:0 16px;border-radius:999px;font-size:14px;font-weight:600;color:#4A4F59;text-decoration:none}
+.navpill.on{background:#15171C;color:#FFFFFF}
+
+.seg{position:relative;display:inline-flex;padding:4px;border-radius:999px;background:#FFFFFF;border:1px solid #E2E4E8}
+.seg-ind{position:absolute;top:4px;bottom:4px;left:4px;width:var(--w);border-radius:999px;background:#15171C;transform:translateX(calc(var(--k, 0) * var(--w)));transition:transform 240ms var(--ease-io)}
+.segbtn{position:relative;z-index:1;width:var(--w);height:36px;padding:0;border-radius:999px;border:0;background:transparent;font:600 14px 'Instrument Sans',system-ui,sans-serif;color:#4A4F59;cursor:pointer;transition:color 200ms ease}
+.segbtn.on{color:#FFFFFF}
+
+@media (hover:hover) and (pointer:fine){
+.btn-primary:hover{background:#15171C;color:#FFFFFF}
+.btn-ghost:hover{box-shadow:inset 0 0 0 1.5px #15171C;color:#15171C}
+.btn[disabled]:hover{background:#E6E8EB;color:#5B606A}
+.ibtn:hover{background:#EEF0F2;color:#15171C}
+.navpill:hover{background:#EEF0F2;color:#15171C}
+.navpill.on:hover{background:#15171C;color:#FFFFFF}
+.segbtn:hover{color:#15171C}
+.segbtn.on:hover{color:#FFFFFF}
+.row-h:hover{background:#F8F8F6}
+}
+
+.card{background:#FFFFFF;border:1px solid #E2E4E8;border-radius:20px;box-sizing:border-box}
+.dots{background-image:radial-gradient(circle,#D6D9DE 1.2px,transparent 1.3px);background-size:20px 20px}
+.hair{border-top:1px solid #EEF0F2}
+.field{display:flex;flex-direction:column;gap:8px}
+.label{font-size:14px;font-weight:600;color:#15171C}
+.hint{font-size:13px;line-height:1.45;color:#5B606A}
+.input{width:100%;height:46px;padding:0 14px;border-radius:12px;border:1.5px solid #C9CDD3;background:#FFFFFF;font:400 15px 'Instrument Sans',system-ui,sans-serif;color:#15171C;caret-color:#2440D6;box-sizing:border-box;transition:border-color 160ms ease,box-shadow 160ms ease}
+.input::placeholder{color:#6B707A}
+.input:focus{outline:none;border-color:#2440D6;box-shadow:0 0 0 3px rgba(36,64,214,.18)}
+.input[readonly]{background:#F6F7F5;color:#4A4F59}
+.input-err{border-color:#C2361C;background:#FFF7F5}
+.input-err:focus{border-color:#C2361C;box-shadow:0 0 0 3px rgba(194,54,28,.18)}
+.input-empty{color:#6B707A}
+.selwrap{position:relative}
+.selwrap select{appearance:none;-webkit-appearance:none;padding-right:42px;cursor:pointer}
+.selwrap svg{position:absolute;right:14px;top:50%;transform:translateY(-50%);pointer-events:none;color:#4A4F59}
+.err{display:flex;gap:6px;align-items:flex-start;margin:0;font-size:13px;line-height:1.45;color:#A82E17}
+.tag{display:inline-flex;align-items:center;gap:6px;height:26px;padding:0 10px;border-radius:999px;font-size:12px;font-weight:600;white-space:nowrap}
+.t-done{background:#15171C;color:#FFFFFF}
+.t-enr{background:#FFFFFF;color:#15171C;box-shadow:inset 0 0 0 1.5px #15171C}
+.t-ready{background:#E8ECFD;color:#1A30A8}
+.t-lock{background:#EEF0F2;color:#4A4F59}
+.bar{display:flex;height:10px;border-radius:5px;background:#E6E8EB;overflow:hidden}
+.bar > div{height:100%}
+.code{font-family:'JetBrains Mono',ui-monospace,monospace;font-size:14px;font-weight:600}
+.pchip{display:inline-flex;align-items:center;height:24px;padding:0 8px;border-radius:999px;background:#F1F2F4;font:600 12px 'JetBrains Mono',ui-monospace,monospace;color:#15171C}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{text-align:left;font-size:13px;font-weight:600;color:#5B606A;padding:12px 16px;border-bottom:1px solid #E2E4E8;background:#FAFAF9}
+.tbl td{padding:12px 16px;border-bottom:1px solid #EEF0F2;vertical-align:middle;height:24px}
+.tbl tr.sel td{background:#EEF1FD}
+.tbl tr:last-child td{border-bottom:0}
+
+.sk{display:block;position:relative;overflow:hidden;background:#E9EBEE;border-radius:6px;flex-shrink:0}
+.sk-pill{border-radius:999px}
+.sk-circ{border-radius:50%}
+.sk::after,.sweep::after{content:"";position:absolute;inset:0;transform:translateX(-100%);background:linear-gradient(90deg,rgba(255,255,255,0),rgba(255,255,255,.6),rgba(255,255,255,0));pointer-events:none}
+.sweep{position:relative;overflow:hidden}
+
+.when-empty,.when-pending{display:none}
+.sel-empty .when-full{display:none}
+.sel-empty .when-empty{display:block}
+.sel-empty span.when-empty,.sel-empty button.when-empty,.sel-empty a.when-empty{display:inline-flex}
+.st-pending .when-idle{display:none}
+.st-pending .when-pending{display:inline-flex}
+.f-ready .lk{display:none}
+.f-lock .rdy{display:none}
+.nc{transition:opacity 220ms ease}
+.v-crit .nc{opacity:.14}
+
+.dot3{display:inline-flex;gap:4px}
+.dot3 i{width:5px;height:5px;border-radius:50%;background:currentColor;opacity:.35}
+
+@media (prefers-reduced-motion:no-preference){
+.sk::after,.sweep::after{animation:shimmer 1.5s linear infinite}
+@keyframes shimmer{to{transform:translateX(100%)}}
+.swap > *{animation:swapin 240ms var(--ease) both;animation-delay:calc(var(--i, 0) * 45ms)}
+@keyframes swapin{from{opacity:0;filter:blur(4px)}to{opacity:1;filter:none}}
+.grow-x{transform-origin:left center;animation:growx 560ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 60ms)}
+@keyframes growx{from{transform:scaleX(0)}}
+.grow-y{transform-box:fill-box;transform-origin:center bottom;animation:growy 520ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 40ms)}
+@keyframes growy{from{transform:scaleY(0)}}
+.arc{animation:arc 700ms var(--ease) both;animation-delay:calc(120ms + var(--d, 0) * 1ms)}
+@keyframes arc{from{stroke-dasharray:0 600}}
+.shake{animation:shake 360ms var(--ease) both}
+@keyframes shake{20%{transform:translateX(-5px)}45%{transform:translateX(4px)}70%{transform:translateX(-2px)}90%{transform:translateX(1px)}}
+.dot3 i{animation:blink 1s ease-in-out infinite}
+.dot3 i:nth-child(2){animation-delay:150ms}
+.dot3 i:nth-child(3){animation-delay:300ms}
+@keyframes blink{50%{opacity:1}}
+}
+@media (prefers-reduced-motion:reduce){
+.swap > *{animation:fadein 200ms ease both}
+@keyframes fadein{from{opacity:0}}
+.seg-ind{transition:none}
+}
+.sel-empty .err span.when-empty{display:inline}
+.gbtn{display:inline-flex;align-items:center;justify-content:center;gap:10px;width:100%;height:48px;padding:0 12px;border:0;border-radius:999px;background:#FFFFFF;box-shadow:inset 0 0 0 1px #747775;color:#1F1F1F;font:500 14px/20px 'Google Sans',Roboto,Arial,sans-serif;text-decoration:none;cursor:pointer;box-sizing:border-box;transition:background-color 200ms ease,transform 160ms var(--ease)}
+.gbtn:active{transform:scale(.97)}
+.gslot{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:4px;box-shadow:inset 0 0 0 1px #C9CDD3;font:600 11px 'Instrument Sans',sans-serif;color:#6B707A;flex-shrink:0}
+.or{display:flex;align-items:center;gap:14px;font-size:13px;color:#5B606A}
+.or::before,.or::after{content:"";flex:1 1 auto;height:1px;background:#E2E4E8}
+.cmdk{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 6px 0 12px;border-radius:999px;border:1px solid #E2E4E8;background:#FFFFFF;color:#5B606A;font:500 14px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.kbd{font:600 11px 'JetBrains Mono',ui-monospace,monospace;color:#4A4F59;background:#F1F2F4;border-radius:999px;padding:4px 8px}
+.slot{display:flex;align-items:center;gap:8px;white-space:nowrap;width:100%;height:40px;padding:0 12px;border-radius:12px;border:1.5px dashed #C9CDD3;background:transparent;color:#4A4F59;font:600 13px 'Instrument Sans',system-ui,sans-serif;cursor:pointer;transition:border-color 200ms ease,color 200ms ease}
+.ev{display:flex;flex-direction:column;gap:2px;padding:10px 12px;border-radius:10px;background:#F6F7F5}
+@media (hover:hover) and (pointer:fine){
+.gbtn:hover{background:#F6F7F7}
+.cmdk:hover{border-color:#C9CDD3;color:#15171C}
+.slot:hover{border-color:#2440D6;color:#1A30A8}
+}
+</style></head><body><div id="root" class="cp" style="width: 1440px; min-height: 1200px; background: #F3F4F1; color: #15171C"><header style="background: #F3F4F1; border-bottom: 1px solid #E2E4E8"><div style="max-width: 1360px; margin: 0 auto; padding: 0 40px; height: 72px; box-sizing: border-box; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 24px"><a href="dashboard.html" aria-label="CoursePath home" style="justify-self: start; display: flex; align-items: center; gap: 10px; text-decoration: none; color: #15171C"><svg width="28" height="28" viewBox="0 0 30 30" fill="none" aria-hidden="true"><path d="M5 22 H13 L21 9 H25" stroke="#15171C" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"></path><circle cx="5" cy="22" r="3.5" fill="#15171C"></circle><circle cx="25" cy="9" r="3.5" fill="#FFFFFF" stroke="#2440D6" stroke-width="3"></circle></svg><span class="display" style="font-size: 20px; font-weight: 700; letter-spacing: -0.02em">CoursePath</span></a><nav aria-label="Main" style="display: flex; gap: 2px; padding: 4px; border-radius: 999px; background: #FFFFFF; border: 1px solid #E2E4E8"><a class="navpill on" href="dashboard.html" aria-current="page">Dashboard</a><a class="navpill" href="map.html">Prerequisite map</a><a class="navpill" href="register.html">Register</a><a class="navpill" href="report.html">Credit report</a></nav><div style="justify-self: end; display: flex; align-items: center; gap: 14px"><button type="button" class="cmdk" aria-label="Search modules and pages" aria-keyshortcuts="Control+K"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-3.5-3.5"></path></svg><span>Search</span><span class="kbd" aria-hidden="true">Ctrl K</span></button><button type="button" aria-label="Account menu for Wanjiru Kamau" style="display: flex; align-items: center; gap: 10px; height: 44px; padding: 0 12px 0 4px; border-radius: 999px; border: 1px solid #E2E4E8; background: #FFFFFF; cursor: pointer; font: 600 14px 'Instrument Sans', system-ui, sans-serif; color: #15171C; white-space: nowrap"><span style="width: 34px; height: 34px; border-radius: 50%; background: #15171C; color: #FFFFFF; display: grid; place-items: center; font-size: 13px">WK</span>Wanjiru K.<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div></div></header>
+<main style="max-width: 1360px; margin: 0 auto; padding: 40px 40px 56px; box-sizing: border-box; display: flex; flex-direction: column; gap: 24px">
+<p class="sr" role="status"></p>
+<div style="display: flex; flex-direction: column; gap: 8px; min-height: 70px; justify-content: flex-end">
+<h1 class="h1">Good morning, Wanjiru.</h1>
+
+<p class="sub">Spring 2027 registration is open. Here's where your degree stands.</p>
+</div>
+
+
+
+
+<div class="swap" style="display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px">
+
+<section class="card" aria-labelledby="st-h" style="--i: 0; grid-column: span 12; padding: 28px 32px; display: grid; grid-template-columns: minmax(0, 1fr) 300px; gap: 40px; align-items: center">
+<div style="display: flex; flex-direction: column; gap: 16px">
+<h2 id="st-h" style="margin: 0; font-size: 26px; line-height: 1.2; font-weight: 600; letter-spacing: -0.015em">You're on course to graduate in Spring 2028.</h2>
+<div class="bar" style="height: 12px; border-radius: 6px" role="img" aria-label="78 of 124 credits completed, 6 in progress, 40 to go"><div class="grow-x" style="--d: 0; width: 62.9%; background: #15171C"></div><div class="grow-x" style="--d: 5; width: 4.8%; margin-left: 3px; background: #2440D6"></div></div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px 24px; font-size: 14px; color: #4A4F59">
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#15171C"></rect></svg><strong class="num" style="color: #15171C">78</strong> credits completed</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#2440D6"></rect></svg><strong class="num" style="color: #15171C">6</strong> in progress</span>
+<span style="display: inline-flex; align-items: center; gap: 8px"><svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><rect width="10" height="10" rx="2" fill="#E6E8EB"></rect></svg><strong class="num" style="color: #15171C">40</strong> to go</span>
+<span style="margin-left: auto">124 required</span>
+</div>
+</div>
+<div style="display: flex; flex-direction: column; gap: 6px; padding-left: 32px; border-left: 1px solid #EEF0F2">
+<span class="hint" style="font-size: 14px">Spring 2027 registration</span>
+<span style="font-size: 22px; font-weight: 600; letter-spacing: -0.01em">Open until 15 Jan</span>
+<span style="font-size: 14px; color: #4A4F59">2 modules ready to add</span>
+</div>
+</section>
+
+<section class="card" aria-labelledby="pl-h" style="--i: 1; grid-column: span 8; padding: 28px; display: flex; flex-direction: column; gap: 22px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="pl-h" class="h2">Your semester plan</h2>
+<div style="display: flex; align-items: center; gap: 16px">
+<button type="button" class="btn btn-sm btn-ghost">Try a what-if</button>
+<a href="map.html" style="font-size: 14px; font-weight: 600; text-decoration: none">Open full map</a>
+</div>
+</div>
+<div style="position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr))">
+<svg aria-hidden="true" width="100%" height="14" style="position: absolute; left: 0; top: 0; overflow: visible"><line x1="0" x2="100%" y1="7" y2="7" stroke="#E2E4E8" stroke-width="2"></line><line x1="0" x2="12.5%" y1="7" y2="7" stroke="#15171C" stroke-width="2"></line><line x1="12.5%" x2="37.5%" y1="7" y2="7" stroke="#2440D6" stroke-width="2"></line></svg>
+
+<div style="position: relative; display: flex; flex-direction: column; padding-right: 18px">
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="display: block"><circle cx="7" cy="7" r="5.5" fill="#FFFFFF" stroke="#15171C" stroke-width="2.5"></circle><circle cx="7" cy="7" r="2" fill="#15171C"></circle></svg>
+<h3 style="margin: 12px 0 2px; font-size: 15px; font-weight: 600">Fall 2026</h3>
+<span class="hint" style="margin-bottom: 14px">Now, 6 credits</span>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px">SWE3050</span><span class="tag t-enr" style="height: 22px; font-size: 11px">In progress</span></span><span style="font-size: 13px; color: #4A4F59">Database Systems</span></div>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px">SWE3060</span><span class="tag t-enr" style="height: 22px; font-size: 11px">In progress</span></span><span style="font-size: 13px; color: #4A4F59">Human-Computer Interaction</span></div>
+</div>
+
+<div style="position: relative; display: flex; flex-direction: column; padding: 0 18px; border-left: 1px solid #EEF0F2">
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="display: block; background: #FFFFFF; border-radius: 50%"><circle cx="7" cy="7" r="5.5" fill="#FFFFFF" stroke="#2440D6" stroke-width="3"></circle></svg>
+<h3 style="margin: 12px 0 2px; font-size: 15px; font-weight: 600">Spring 2027</h3>
+<span class="hint" style="margin-bottom: 14px">Next, 6 credits planned</span>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px; color: #1A30A8">SWE3030</span><span class="tag t-ready" style="height: 22px; font-size: 11px">Ready</span></span><span style="font-size: 13px; color: #4A4F59">Software Eng. Methods</span></div>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px; color: #1A30A8">SWE3040</span><span class="tag t-ready" style="height: 22px; font-size: 11px">Ready</span></span><span style="font-size: 13px; color: #4A4F59">Web App Development</span></div>
+<div class="hair" style="padding-top: 12px"><button type="button" class="slot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add elective</button></div>
+</div>
+
+<div style="position: relative; display: flex; flex-direction: column; padding: 0 18px; border-left: 1px solid #EEF0F2">
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="display: block"><circle cx="7" cy="7" r="5.5" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="2.5"></circle></svg>
+<h3 style="margin: 12px 0 2px; font-size: 15px; font-weight: 600">Fall 2027</h3>
+<span class="hint" style="margin-bottom: 14px">6 credits planned</span>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px; color: #4A4F59">SWE4040</span><span style="display: flex; color: #6B707A"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span></span><span style="font-size: 13px; color: #4A4F59">Software Architecture</span><span class="hint" style="font-size: 12px">Needs SWE3030</span></div>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px; color: #4A4F59">SWE4050</span><span style="display: flex; color: #6B707A"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span></span><span style="font-size: 13px; color: #4A4F59">Cloud Computing</span><span class="hint" style="font-size: 12px">Needs SWE3050</span></div>
+<div class="hair" style="padding-top: 12px"><button type="button" class="slot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add elective</button></div>
+</div>
+
+<div style="position: relative; display: flex; flex-direction: column; padding-left: 18px; border-left: 1px solid #EEF0F2">
+<svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" style="display: block"><circle cx="7" cy="7" r="5.5" fill="#FFFFFF" stroke="#A9AEB6" stroke-width="2.5"></circle></svg>
+<h3 style="margin: 12px 0 2px; font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 6px">Spring 2028<span style="display: flex; color: #2440D6"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 21V4"></path><path d="M5 4h12l-2.5 4L17 12H5"></path></svg></span></h3>
+<span class="hint" style="margin-bottom: 14px">Graduation, 3 credits</span>
+<div class="hair" style="display: flex; flex-direction: column; gap: 2px; padding: 12px 0"><span style="display: flex; align-items: center; gap: 8px"><span class="code" style="font-size: 13px; color: #4A4F59">SWE4900</span><span style="display: flex; color: #6B707A"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9" rx="2"></rect><path d="M8 11V8a4 4 0 0 1 8 0v3"></path></svg></span></span><span style="font-size: 13px; color: #4A4F59">Final Project</span><span class="hint" style="font-size: 12px">Needs SWE4040, SWE3050</span></div>
+<div class="hair" style="padding-top: 12px"><button type="button" class="slot"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"></path><path d="M5 12h14"></path></svg>Add elective</button></div>
+</div>
+</div>
+<p class="hint" style="margin: 0">This is a plan. Nothing is registered until you confirm it on the Register page.</p>
+</section>
+
+<section class="card" aria-labelledby="nx-h" style="--i: 2; grid-column: span 4; padding: 28px; display: flex; flex-direction: column">
+<h2 id="nx-h" class="h2" style="padding-bottom: 14px">Next steps</h2>
+<ol style="list-style: none; margin: 0; padding: 0">
+<li class="hair" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 16px 0">
+<span style="display: flex; color: #2440D6; padding-top: 1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg></span>
+<div style="display: flex; flex-direction: column; gap: 6px; align-items: flex-start">
+<span style="font-size: 15px; font-weight: 600">Register for Spring 2027</span>
+<span style="font-size: 14px; line-height: 1.5; color: #4A4F59">SWE3030 and SWE3040 are ready. Registration closes 15 Jan.</span>
+<a class="btn btn-sm btn-primary" href="register.html" style="margin-top: 6px">Register <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"></path><path d="M13 6l6 6-6 6"></path></svg></a>
+</div>
+</li>
+<li class="hair" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 16px 0">
+<span style="display: flex; color: #A9AEB6; padding-top: 1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 600">Pick an elective</span>
+<span style="font-size: 14px; line-height: 1.5; color: #4A4F59">0 of 9 elective credits so far. Spring 2027 has room for one.</span>
+<a href="register.html" style="font-size: 14px; font-weight: 600; text-decoration: none; margin-top: 2px">Browse electives</a>
+</div>
+</li>
+<li class="hair" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 16px 0">
+<span style="display: flex; color: #A9AEB6; padding-top: 1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle></svg></span>
+<div style="display: flex; flex-direction: column; gap: 4px">
+<span style="font-size: 15px; font-weight: 600">Pass SWE3050 this semester</span>
+<span style="font-size: 14px; line-height: 1.5; color: #4A4F59">Cloud Computing and your final project both depend on it.</span>
+<a href="map.html" style="font-size: 14px; font-weight: 600; text-decoration: none; margin-top: 2px">See it on the map</a>
+</div>
+</li>
+<li class="hair" style="display: grid; grid-template-columns: 22px minmax(0, 1fr); gap: 12px; padding: 16px 0 0; color: #5B606A">
+<span style="display: flex; color: #1B6339; padding-top: 1px"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="M8 12.5l2.8 2.8L16 10"></path></svg></span>
+<span style="font-size: 14px; text-decoration: line-through; text-decoration-color: #A9AEB6">Fall 2026 registration confirmed</span>
+</li>
+</ol>
+</section>
+
+<section class="card" aria-labelledby="wk-h" style="--i: 3; grid-column: span 12; padding: 24px 28px; display: flex; flex-direction: column; gap: 16px">
+<div style="display: flex; justify-content: space-between; align-items: center; gap: 12px">
+<h2 id="wk-h" class="h2">This week</h2>
+<span class="hint" style="font-size: 14px">28 Sep to 2 Oct</span>
+</div>
+<div style="display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px">
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #5B606A">Mon 28</span><div class="ev"><span class="mono num" style="font-size: 12px; color: #4A4F59">10:00 to 11:30</span><span style="font-size: 14px; font-weight: 600">Database Systems</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #5B606A">Tue 29</span><div class="ev"><span class="mono num" style="font-size: 12px; color: #4A4F59">14:00 to 15:30</span><span style="font-size: 14px; font-weight: 600">Human-Computer Interaction</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #5B606A">Wed 30</span><div class="ev"><span class="mono num" style="font-size: 12px; color: #4A4F59">10:00 to 11:30</span><span style="font-size: 14px; font-weight: 600">Database Systems</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #5B606A">Thu 1</span><div class="ev"><span class="mono num" style="font-size: 12px; color: #4A4F59">14:00 to 15:30</span><span style="font-size: 14px; font-weight: 600">Human-Computer Interaction</span></div></div>
+<div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 13px; font-weight: 600; color: #1A30A8">Fri 2, today</span><div style="display: flex; align-items: center; min-height: 58px; padding: 0 12px; border-radius: 10px; box-shadow: inset 0 0 0 1.5px #E2E4E8; font-size: 14px; color: #5B606A">No classes today</div></div>
+</div>
+</section>
+
+</div>
+
+</main>
+</div></body></html>
