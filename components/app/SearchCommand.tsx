@@ -46,8 +46,9 @@ export function SearchCommand({
         className="inline-flex h-10 cursor-pointer items-center gap-2 rounded-full border border-edge bg-white py-0 pr-1.5 pl-3 text-[14px] font-medium text-hint [transition:border-color_200ms_ease,color_200ms_ease] hover-fine:border-field hover-fine:text-ink narrow:w-10 narrow:justify-center narrow:p-0"
       >
         <SearchIcon size={16} />
-        <span className="narrow:hidden">Search</span>
-        <span aria-hidden="true" className="mono rounded-full bg-chip px-2 py-1 text-[11px] font-semibold text-ink-2 narrow:hidden">
+        {/* The admin header carries an extra tag, so its search button drops the word. */}
+        <span className={variant === "admin" ? "sr-only" : "narrow:hidden"}>Search</span>
+        <span aria-hidden="true" className="mono rounded-full bg-chip px-2 py-1 text-[11px] font-semibold whitespace-nowrap text-ink-2 narrow:hidden">
           Ctrl K
         </span>
       </button>

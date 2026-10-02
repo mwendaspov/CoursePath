@@ -11,7 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { ModuleState, StudentModule, Term } from "@/lib/types";
 import { cn } from "@/lib/utils";
 import { edgePath, PILL_H, PILL_W, placeModules, STATE_LABEL, type Placed } from "./layout";
-import { setParam, useMapView } from "./MapToggle";
+import { setParam } from "@/lib/url";
+import { useMapView } from "./MapToggle";
 
 const INK = "#15171C";
 const ACCENT = "#2440D6";

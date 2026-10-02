@@ -1,6 +1,5 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as auth from "@/lib/auth";
 import { saveModule, saveRegistration } from "@/lib/data";
@@ -59,13 +58,11 @@ export async function saveModuleAction(values: unknown) {
   const parsed = moduleSchema.safeParse(values);
   if (!parsed.success) return { ok: false as const, loops: [] };
   const v = parsed.data;
-  const result = await saveModule({
+  return saveModule({
     code: v.code,
     title: v.title,
     credits: Number(v.credits),
     year: Number(v.year) as 1 | 2 | 3 | 4,
     prerequisites: v.prerequisites,
   });
-  if (result.ok) revalidatePath("/", "layout");
-  return result;
 }

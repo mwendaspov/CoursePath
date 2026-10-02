@@ -169,3 +169,8 @@ function joinAnd(items: string[]) {
   if (items.length <= 1) return items.join("");
   return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
 }
+
+/** The programme an admin manages. One programme in sample mode. */
+export async function getManagedProgramme() {
+  return "BSc Software Engineering";
+}

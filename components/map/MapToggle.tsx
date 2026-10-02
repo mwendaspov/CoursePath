@@ -2,17 +2,9 @@
 
 import { useSearchParams } from "next/navigation";
 import { ToggleGroup } from "@/components/ui/toggle-group";
+import { setParam } from "@/lib/url";
 
 export type MapViewMode = "all" | "critical";
-
-/** Update one query parameter in place, without a server round trip. */
-export function setParam(key: string, value: string | null) {
-  const params = new URLSearchParams(window.location.search);
-  if (value === null) params.delete(key);
-  else params.set(key, value);
-  const qs = params.toString();
-  window.history.replaceState(null, "", `${window.location.pathname}${qs ? `?${qs}` : ""}`);
-}
 
 export function useMapView(): MapViewMode {
   return useSearchParams().get("view") === "critical" ? "critical" : "all";

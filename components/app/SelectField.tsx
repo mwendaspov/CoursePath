@@ -34,7 +34,7 @@ export function SelectField({
 }) {
   return (
     <>
-      <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
+      <Select value={value} onValueChange={onChange} disabled={disabled}>
         <SelectTrigger
           ref={triggerRef}
           id={id}
