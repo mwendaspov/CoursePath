@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { LogoMark } from "./icons";
@@ -81,9 +82,9 @@ export function SiteFooter() {
           <a className="foot-link" href="#features">
             Features
           </a>
-          <a className="foot-link" href="#signin">
+          <Link className="foot-link" href="/sign-in">
             Sign in
-          </a>
+          </Link>
         </div>
       </div>
 
@@ -95,9 +96,9 @@ export function SiteFooter() {
           <span>© 2026 CoursePath. All rights reserved.</span>
         </div>
         <p className="text-center narrow:text-left">For every student who planned to finish on time.</p>
-        <a className="foot-link justify-self-end text-[#D3D9FA] narrow:justify-self-start" href="#start">
+        <Link className="foot-link justify-self-end text-[#D3D9FA] narrow:justify-self-start" href="/sign-up">
           Map my degree
-        </a>
+        </Link>
       </div>
     </footer>
   );

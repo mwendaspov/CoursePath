@@ -1,7 +1,18 @@
 @import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
 
 /* Matches the reference's single breakpoint: (max-width: 860px). */
 @custom-variant narrow (@media (max-width: 860px));
+
+/* Hover effects only for a real pointer (motion plan, section 7). */
+@custom-variant hover-fine {
+  @media (hover: hover) and (pointer: fine) {
+    &:hover {
+      @slot;
+    }
+  }
+}
 
 :root {
   --bg: #f3f4f1;
@@ -15,6 +26,43 @@
   --accent: #2440d6;
   --danger: #c2361c;
   --danger-ink: #a82e17;
+
+  /* App screens (docs/design/APP_HANDOFF.md, section 1). */
+  --hint: #5b606a;
+  --edge: #e2e4e8;
+  --hairline: #eef0f2;
+  --skeleton: #e9ebee;
+  --field: #c9cdd3;
+  --track: #e6e8eb;
+  --chip: #f1f2f4;
+  --muted-fill: #f6f7f5;
+  --lock-line: #c2c7ce;
+  --node-grey: #a9aeb6;
+  --accent-ink: #1a30a8;
+  --accent-tint: #e8ecfd;
+  --row-tint: #eef1fd;
+  --danger-fill: #fff7f5;
+  --danger-line: #f0c9c0;
+  --success: #1b6339;
+
+  /* shadcn/ui semantic names, pointed at the tokens above. */
+  --background: var(--bg);
+  --foreground: var(--ink);
+  --popover: #ffffff;
+  --popover-foreground: var(--ink);
+  --card-foreground: var(--ink);
+  --primary: var(--accent);
+  --primary-foreground: #ffffff;
+  --secondary: var(--hairline);
+  --secondary-foreground: var(--ink);
+  --muted: var(--hairline);
+  --muted-foreground: var(--hint);
+  --accent-foreground: #ffffff;
+  --destructive: var(--danger);
+  --border: var(--edge);
+  --input: var(--field);
+  --ring: var(--accent);
+  --radius: 12px;
 
   --ease: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-io: cubic-bezier(0.77, 0, 0.175, 1);
@@ -32,6 +80,49 @@
   --color-accent: var(--accent);
   --color-danger: var(--danger);
   --color-danger-ink: var(--danger-ink);
+
+  --color-hint: var(--hint);
+  --color-edge: var(--edge);
+  --color-hairline: var(--hairline);
+  --color-skeleton: var(--skeleton);
+  --color-field: var(--field);
+  --color-track: var(--track);
+  --color-chip: var(--chip);
+  --color-muted-fill: var(--muted-fill);
+  --color-lock-line: var(--lock-line);
+  --color-node-grey: var(--node-grey);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-tint: var(--accent-tint);
+  --color-row-tint: var(--row-tint);
+  --color-danger-fill: var(--danger-fill);
+  --color-danger-line: var(--danger-line);
+  --color-success: var(--success);
+
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+
+  --font-sans: var(--font-body), system-ui, sans-serif;
+  --font-google: var(--font-roboto), Roboto, Arial, sans-serif;
+  --ease-out-cp: var(--ease);
+  --ease-io-cp: var(--ease-io);
 }
 
 @utility wrap {
@@ -175,6 +266,214 @@
       color: #ffffff;
       text-decoration: underline;
     }
+  }
+}
+
+/* ---------------------------------------------------------------------------
+ * App screens: motion primitives from APP_HANDOFF.md section 7.
+ * ------------------------------------------------------------------------- */
+@layer components {
+  .h1 {
+    margin: 0;
+    font-family: var(--font-display), system-ui, sans-serif;
+    font-variation-settings: "opsz" 96;
+    font-size: 36px;
+    line-height: 1.05;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .dots-app {
+    background-color: var(--card-2);
+    background-image: radial-gradient(circle, #d6d9de 1.2px, transparent 1.3px);
+    background-size: 20px 20px;
+  }
+
+  /* Skeleton block; the shimmer only runs while it is on screen. */
+  .sk,
+  .sweep {
+    position: relative;
+    overflow: hidden;
+  }
+  .sk {
+    display: block;
+    flex-shrink: 0;
+    background: var(--skeleton);
+    border-radius: 6px;
+  }
+  .sk::after,
+  .sweep::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, rgba(255, 255, 255, 0), rgba(255, 255, 255, 0.6), rgba(255, 255, 255, 0));
+    pointer-events: none;
+  }
+
+  .dot3 {
+    display: inline-flex;
+    gap: 4px;
+  }
+  .dot3 i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    opacity: 0.35;
+  }
+
+  .crit-fade {
+    transition: opacity 220ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .sk::after,
+  .sweep::after {
+    animation: cp-shimmer 1.5s linear infinite;
+  }
+  .swap > * {
+    animation: cp-swapin 240ms var(--ease) both;
+    animation-delay: calc(var(--i, 0) * 45ms);
+  }
+  .grow-x {
+    transform-origin: left center;
+    animation: cp-growx 560ms var(--ease) both;
+    animation-delay: calc(120ms + var(--d, 0) * 60ms);
+  }
+  .grow-y {
+    transform-box: fill-box;
+    transform-origin: center bottom;
+    animation: cp-growy 520ms var(--ease) both;
+    animation-delay: calc(120ms + var(--d, 0) * 40ms);
+  }
+  .arc {
+    animation: cp-arc 700ms var(--ease) both;
+    animation-delay: calc(120ms + var(--d, 0) * 1ms);
+  }
+  .shake {
+    animation: cp-shake 360ms var(--ease) both;
+  }
+  .dot3 i {
+    animation: cp-blink 1s ease-in-out infinite;
+  }
+  .dot3 i:nth-child(2) {
+    animation-delay: 150ms;
+  }
+  .dot3 i:nth-child(3) {
+    animation-delay: 300ms;
+  }
+  .press:active {
+    transform: scale(0.97);
+  }
+  .press-icon:active {
+    transform: scale(0.94);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .swap > * {
+    animation: cp-fadein 200ms ease both;
+  }
+  .seg-ind {
+    transition: none !important;
+  }
+}
+@keyframes cp-shimmer {
+  to {
+    transform: translateX(100%);
+  }
+}
+@keyframes cp-swapin {
+  from {
+    opacity: 0;
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    filter: none;
+  }
+}
+@keyframes cp-fadein {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes cp-growx {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes cp-growy {
+  from {
+    transform: scaleY(0);
+  }
+}
+@keyframes cp-arc {
+  from {
+    stroke-dasharray: 0 600;
+  }
+}
+@keyframes cp-shake {
+  20% {
+    transform: translateX(-5px);
+  }
+  45% {
+    transform: translateX(4px);
+  }
+  70% {
+    transform: translateX(-2px);
+  }
+  90% {
+    transform: translateX(1px);
+  }
+}
+@keyframes cp-blink {
+  50% {
+    opacity: 1;
+  }
+}
+
+/* Pop-up: backdrop fades in 200ms, box scales from .96 in 220ms; closing is faster. */
+@media (prefers-reduced-motion: no-preference) {
+  .cp-overlay[data-state="open"] {
+    animation: cp-fadein 200ms ease-out both;
+  }
+  .cp-overlay[data-state="closed"] {
+    animation: cp-fadeout 150ms ease-in both;
+  }
+  .cp-dialog[data-state="open"] {
+    animation: cp-pop 220ms var(--ease) both;
+  }
+  .cp-dialog[data-state="closed"] {
+    animation: cp-unpop 150ms ease-in both;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cp-overlay[data-state="open"],
+  .cp-dialog[data-state="open"] {
+    animation: cp-fadein 160ms ease both;
+  }
+  .cp-overlay[data-state="closed"],
+  .cp-dialog[data-state="closed"] {
+    animation: cp-fadeout 120ms ease both;
+  }
+}
+@keyframes cp-fadeout {
+  to {
+    opacity: 0;
+  }
+}
+@keyframes cp-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes cp-unpop {
+  to {
+    opacity: 0;
+    transform: scale(0.96);
   }
 }
 

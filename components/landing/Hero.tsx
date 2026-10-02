@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { ArrowRight } from "./icons";
@@ -56,9 +57,9 @@ export function Hero() {
             time.
           </p>
           <div data-hero="rise" data-d="180" className="flex flex-wrap gap-3">
-            <a className="btn btn-primary" href="#start">
+            <Link className="btn btn-primary" href="/sign-up">
               Map my degree <ArrowRight />
-            </a>
+            </Link>
             <a className="btn btn-ghost" href="#how">
               See how it works
             </a>
