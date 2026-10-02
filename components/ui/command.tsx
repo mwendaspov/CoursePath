@@ -30,7 +30,7 @@ function CommandDialog({
       >
         <DialogTitle className="sr-only">{title}</DialogTitle>
         <DialogDescription className="sr-only">{description}</DialogDescription>
-        {children}
+        <Command>{children}</Command>
       </DialogContent>
     </Dialog>
   );

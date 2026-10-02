@@ -60,13 +60,15 @@ export async function getWeek() {
   const weekday = today.getUTCDay() || 7;
   const monday = new Date(today);
   monday.setUTCDate(today.getUTCDate() - (weekday - 1));
-  const fmt = (d: Date, opts: Intl.DateTimeFormatOptions) => d.toLocaleDateString("en-GB", { timeZone: "UTC", ...opts });
+  const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+  const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+  const dayMonth = (d: Date) => `${d.getUTCDate()} ${MONTHS[d.getUTCMonth()]}`;
 
   const days = [1, 2, 3, 4, 5].map((n) => {
     const d = new Date(monday);
     d.setUTCDate(monday.getUTCDate() + n - 1);
     return {
-      label: `${fmt(d, { weekday: "short" })} ${d.getUTCDate()}`,
+      label: `${DAYS[d.getUTCDay()]} ${d.getUTCDate()}`,
       isToday: n === weekday,
       classes: sample.TIMETABLE.filter((c) => c.day === n) as ClassMeeting[],
     };
@@ -74,7 +76,7 @@ export async function getWeek() {
   const friday = new Date(monday);
   friday.setUTCDate(monday.getUTCDate() + 4);
   return {
-    range: `${fmt(monday, { day: "numeric", month: "short" })} to ${fmt(friday, { day: "numeric", month: "short" })}`,
+    range: `${dayMonth(monday)} to ${dayMonth(friday)}`,
     days,
   };
 }
@@ -87,7 +89,7 @@ export async function getNextSteps(): Promise<NextStep[]> {
   // The in-progress module that the most later modules depend on.
   const keystone = modules
     .filter((m) => m.state === "enrolled")
-    .map((m) => ({ m, opens: dependents(modules, m.code) }))
+    .map((m) => ({ m, opens: dependents(modules, m.code).sort((a, b) => a.code.localeCompare(b.code)) }))
     .sort((a, b) => b.opens.length - a.opens.length)[0];
 
   const steps: NextStep[] = [];
