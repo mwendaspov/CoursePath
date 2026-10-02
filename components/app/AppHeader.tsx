@@ -52,7 +52,7 @@ export function AppHeader({
   const [first, last] = user.name.split(/\s+/);
 
   return (
-    <header className="border-b border-edge bg-bg">
+    <header className="border-b border-edge bg-bg print:hidden">
       <div className="mx-auto grid h-[72px] max-w-[1360px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-10 narrow:h-auto narrow:grid-cols-[minmax(0,1fr)_auto] narrow:gap-x-3 narrow:gap-y-3 narrow:px-4 narrow:py-3">
         <Link
           href={home}
