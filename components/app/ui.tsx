@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react";
-import { cn } from "@/lib/utils";
+import { cn, formatCode } from "@/lib/utils";
 import { AlertIcon } from "./icons";
 
 /** White card, 1px #E2E4E8 border, 20px radius. */
@@ -28,9 +28,13 @@ export function PageHeader({ title, sub, actions }: { title: ReactNode; sub?: Re
   );
 }
 
-/** Module code in JetBrains Mono. */
-export function Code({ className, ...props }: ComponentProps<"span">) {
-  return <span className={cn("mono text-[14px] font-semibold", className)} {...props} />;
+/** Module code in JetBrains Mono, shown as the advising form writes it (SWE 3030). */
+export function Code({ className, children, ...props }: ComponentProps<"span">) {
+  return (
+    <span className={cn("mono text-[14px] font-semibold", className)} {...props}>
+      {typeof children === "string" ? formatCode(children) : children}
+    </span>
+  );
 }
 
 export function Hint({ className, ...props }: ComponentProps<"span">) {

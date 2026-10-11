@@ -5,29 +5,31 @@ import { ArrowRightIcon, CheckCircleIcon, CircleIcon, FlagIcon, LockIcon, PlusIc
 import { Card, CardTitle, Code, Hint } from "@/components/app/ui";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { getCreditSummary, getNextSteps, getPlan, getRegistrationWindow, getStudentModules, getWeek } from "@/lib/data";
+import { getCreditSummary, getMapModules, getNextSteps, getPlan, getRegistrationWindow, getStudentModules, getWeek } from "@/lib/data";
 import type { StudentModule, Term } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatCode } from "@/lib/utils";
 
 export function loadDashboard() {
-  return Promise.all([getStudentModules(), getCreditSummary(), getPlan(), getWeek(), getNextSteps(), getRegistrationWindow()]).then(
-    ([modules, credits, plan, week, steps, registration]) => ({ modules, credits, plan, week, steps, registration }),
+  return Promise.all([getStudentModules(), getCreditSummary(), getPlan(), getWeek(), getNextSteps(), getRegistrationWindow(), getMapModules()]).then(
+    ([modules, credits, plan, week, steps, registration, planModules]) => ({ modules, credits, plan, week, steps, registration, planModules }),
   );
 }
 
 type DashboardData = Awaited<ReturnType<typeof loadDashboard>>;
 
 export async function DashboardSub({ data }: { data: Promise<DashboardData> }) {
-  const { registration } = await data;
+  const { registration, credits } = await data;
   return (
     <p className="m-0 text-[16px] leading-[1.5] text-ink-2">
-      {registration.term} registration is open. Here&apos;s where your degree stands.
+      {credits.classLevel}.{" "}
+      {registration.open ? `${registration.term} registration is open.` : `${registration.term} registration isn't open yet.`} Here&apos;s
+      where your degree stands.
     </p>
   );
 }
 
 export async function DashboardContent({ data }: { data: Promise<DashboardData> }) {
-  const { modules, credits, plan, week, steps, registration } = await data;
+  const { modules, credits, plan, week, steps, registration, planModules } = await data;
   const ready = modules.filter((m) => m.state === "ready");
   const pct = (n: number) => `${((n / credits.required) * 100).toFixed(1)}%`;
   const toGo = credits.required - credits.completed - credits.inProgress;
@@ -69,14 +71,17 @@ export async function DashboardContent({ data }: { data: Promise<DashboardData> 
         </div>
         <div className="flex flex-col gap-1.5 border-l border-hairline pl-8 narrow:border-t narrow:border-l-0 narrow:pt-5 narrow:pl-0">
           <span className="text-[14px] text-hint">{registration.term} registration</span>
-          <span className="text-[22px] font-semibold tracking-[-0.01em]">Open until {registration.closes}</span>
+          <span className="text-[22px] font-semibold tracking-[-0.01em]">
+            {registration.open ? `Open until ${registration.closes}` : registration.opens ? `Opens ${registration.opens}` : "Not scheduled yet"}
+          </span>
           <span className="text-[14px] text-ink-2">
             {ready.length} module{ready.length === 1 ? "" : "s"} ready to add
           </span>
         </div>
       </Card>
 
-      <SemesterPlan plan={plan} modules={modules} />
+      {/* The plan's modules include a placeholder for each unfilled language or elective slot. */}
+      <SemesterPlan plan={plan} modules={planModules} />
       <NextSteps steps={steps} />
 
       {/* This week */}
@@ -131,7 +136,9 @@ function Legend({ color, children }: { color: string; children: React.ReactNode 
 
 /* --------------------------------------------------------- semester plan */
 
-function SemesterPlan({ plan, modules }: { plan: Term[]; modules: StudentModule[] }) {
+function SemesterPlan({ plan: route, modules }: { plan: Term[]; modules: StudentModule[] }) {
+  // The card has room for four terms; the full plan is on the map and the credit report.
+  const plan = route.slice(0, 4);
   const byCode = new Map(modules.map((m) => [m.code, m]));
   const completed = new Set(modules.filter((m) => m.state === "completed").map((m) => m.code));
 
@@ -197,7 +204,7 @@ function SemesterPlan({ plan, modules }: { plan: Term[]; modules: StudentModule[
                   <div key={code} className="flex flex-col gap-0.5 border-t border-hairline py-3">
                     <span className="flex items-center gap-2">
                       <Code className={cn("text-[13px]", m.state === "ready" && "text-accent-ink", m.state === "locked" && "text-ink-2")}>
-                        {code}
+                        {m.pool ? "Choose one" : code}
                       </Code>
                       {m.state === "enrolled" && (
                         <Badge variant="enrolled" size="sm">
@@ -217,7 +224,9 @@ function SemesterPlan({ plan, modules }: { plan: Term[]; modules: StudentModule[
                       )}
                     </span>
                     <span className="text-[13px] text-ink-2">{m.shortTitle ?? m.title}</span>
-                    {m.state === "locked" && missing.length > 0 && <Hint className="text-[12px]">Needs {missing.join(", ")}</Hint>}
+                    {m.state === "locked" && (m.needs || missing.length > 0) && (
+                      <Hint className="text-[12px]">{m.needs ?? `Needs ${missing.map(formatCode).join(", ")}`}</Hint>
+                    )}
                   </div>
                 );
               })}

@@ -1,6 +1,7 @@
 import { ClosingCta } from "./ClosingCta";
 import { FeatureBento } from "./FeatureBento";
 import { Hero } from "./Hero";
+import { PhotoRows } from "./PhotoRows";
 import { ProblemStatement } from "./ProblemStatement";
 import { SiteFooter } from "./SiteFooter";
 import { SiteHeader } from "./SiteHeader";
@@ -14,6 +15,7 @@ export function LandingPage() {
       <SiteHeader />
       <main>
         <Hero />
+        <PhotoRows />
         <ProblemStatement />
         <Untangle />
         <FeatureBento />

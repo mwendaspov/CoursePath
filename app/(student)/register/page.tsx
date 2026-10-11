@@ -4,7 +4,7 @@ import { LoadStatus } from "@/components/app/LoadStatus";
 import { PageHeader } from "@/components/app/ui";
 import { RegisterSkeleton } from "@/components/register/RegisterSkeleton";
 import { RegisterView } from "@/components/register/RegisterView";
-import { getPlan, getRegistrationDraft, getRegistrationWindow, getSections, getStudentModules } from "@/lib/data";
+import { getPlan, getRegistrationDraft, getRegistrationModules, getRegistrationWindow, getSections } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Register for modules | CoursePath" };
 
@@ -24,7 +24,7 @@ export default async function RegisterPage({ searchParams }: PageProps<"/registe
 
 async function RegisterContent({ add }: { add: string | null }) {
   const [modules, sections, draft, registration, plan] = await Promise.all([
-    getStudentModules(),
+    getRegistrationModules(),
     getSections(),
     getRegistrationDraft(),
     getRegistrationWindow(),

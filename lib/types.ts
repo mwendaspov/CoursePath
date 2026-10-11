@@ -1,6 +1,7 @@
 export type ModuleState = "completed" | "enrolled" | "ready" | "locked";
 
-export type Category = "core" | "math" | "gened" | "elective";
+/** Requirement categories, as stored in requirement_categories.code. */
+export type Category = "major" | "maths" | "university_core" | "gen_ed_electives" | "foreign_language" | "swe_electives";
 
 export interface Module {
   code: string;
@@ -9,6 +10,8 @@ export interface Module {
   shortTitle?: string;
   credits: number;
   year: 1 | 2 | 3 | 4;
+  /** Semester within the year the advising form places it in (1–3). */
+  semester?: number;
   category: Category;
   prerequisites: string[];
   offered: string;
@@ -16,6 +19,12 @@ export interface Module {
 
 export interface StudentModule extends Module {
   state: ModuleState;
+  /** When locked, the first reason from the database ("ENG 2206 needs a C or better in ENG 1106."). */
+  needs?: string | null;
+  /** When locked, every reason from the database, for the map's side panel. */
+  reasons?: string[];
+  /** Set on a map placeholder for an unchosen pool slot: the modules the student can choose from. */
+  pool?: Pick<Module, "code" | "title">[];
 }
 
 export interface Section {
@@ -73,10 +82,15 @@ export interface CreditSummary {
   graduationTerm: string;
   creditsPerSemester: number;
   updated: string;
+  /** Freshman, Sophomore, Junior or Senior, worked out from units completed. */
+  classLevel: string;
 }
 
 export interface RegistrationWindow {
   term: string;
+  /** Whether registration for `term` is open today. */
+  open: boolean;
+  opens: string;
   closes: string;
   maxCredits: number;
 }
