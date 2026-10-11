@@ -1,23 +1,36 @@
 import { Card } from "@/components/app/ui";
 import { Skeleton } from "@/components/ui/skeleton";
 
-// Mirrors map-loading.html: grey pills in four columns, then the side panel.
+// Mirrors the chain map: chain chips, a heading, one chain as a tree, then the side panel.
+const CHIPS = [132, 168, 140, 186, 158, 176, 150, 128];
 const PILLS: [number, number][] = [
-  [20, 84], [20, 204], [20, 324],
-  [280, 84], [280, 204], [280, 324],
-  [540, 84], [540, 204], [540, 324], [540, 444],
-  [790, 84], [790, 204], [790, 324], [790, 444],
+  [18, 18], [248, 18], [478, 18],
+  [478, 92],
+  [248, 166], [478, 166],
+  [248, 240],
 ];
+const LINES = ["M208 44 H248", "M438 44 H478", "M438 44 H458 V118 H478", "M208 44 H228 V192 H248", "M438 192 H478", "M208 44 H228 V266 H248"];
 
 export function MapSkeleton() {
   return (
     <div aria-busy="true" aria-label="Loading your prerequisite map" className="grid grid-cols-12 items-start gap-5 narrow:grid-cols-1 narrow:gap-4">
-      <Card as="div" className="col-span-9 flex flex-col gap-4 p-5 narrow:col-span-1 narrow:p-4">
-        <div className="sweep overflow-hidden rounded-[14px] bg-card-2 px-4 pt-3 pb-5">
-          <svg viewBox="0 0 1000 530" width="100%" aria-hidden="true" className="block min-w-[720px]">
-            {[83, 343, 603, 853].map((x) => (
-              <rect key={x} x={x} y="30" width="64" height="12" rx="6" fill="#E9EBEE" />
-            ))}
+      <Card as="div" className="col-span-9 flex flex-col gap-5 p-5 narrow:col-span-1 narrow:p-4">
+        <span className="flex flex-wrap gap-2 narrow:flex-nowrap narrow:overflow-hidden">
+          {CHIPS.map((w, i) => (
+            <Skeleton key={i} shape="pill" className="h-10 shrink-0" style={{ width: w }} />
+          ))}
+        </span>
+        <span className="flex items-center justify-between gap-4 px-1">
+          <Skeleton className="h-4 w-[220px]" />
+          <Skeleton className="h-3 w-[260px] narrow:hidden" />
+        </span>
+        <div className="sweep overflow-hidden rounded-[14px] bg-card-2">
+          <svg viewBox="0 0 690 310" width="100%" aria-hidden="true" className="block max-w-[690px]">
+            <g fill="none" stroke="#E9EBEE" strokeWidth="2.5" strokeLinecap="round">
+              {LINES.map((d) => (
+                <path key={d} d={d} />
+              ))}
+            </g>
             {PILLS.map(([x, y]) => (
               <rect key={`${x}-${y}`} x={x} y={y} width="190" height="52" rx="26" fill="#E9EBEE" />
             ))}
