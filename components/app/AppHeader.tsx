@@ -21,6 +21,8 @@ export const STUDENT_NAV: NavItem[] = [
 
 export const ADMIN_NAV: NavItem[] = [
   { href: "/admin/modules", label: "Modules", short: "Modules" },
+  { href: "/admin/terms", label: "Terms", short: "Terms" },
+  { href: "/admin/sections", label: "Sections", short: "Sections" },
   { href: "/admin/prerequisites", label: "Prerequisites", short: "Prereqs" },
   { href: "/admin/students", label: "Students", short: "Students" },
   { href: "/admin/reports", label: "Reports", short: "Reports" },
@@ -53,7 +55,8 @@ export function AppHeader({
 
   return (
     <header className="border-b border-edge bg-bg print:hidden">
-      <div className="mx-auto grid h-[72px] max-w-[1360px] grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-6 px-10 narrow:h-auto narrow:grid-cols-[minmax(0,1fr)_auto] narrow:gap-x-3 narrow:gap-y-3 narrow:px-4 narrow:py-3">
+      {/* Sides size to their content so the account menu never slides under the pills. */}
+      <div className="mx-auto grid h-[72px] max-w-[1360px] grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-6 px-10 narrow:h-auto narrow:grid-cols-[minmax(0,1fr)_auto] narrow:gap-x-3 narrow:gap-y-3 narrow:px-4 narrow:py-3">
         <Link
           href={home}
           aria-label="CoursePath home"
@@ -65,7 +68,7 @@ export function AppHeader({
 
         <nav
           aria-label="Main"
-          className="flex gap-0.5 rounded-full border border-edge bg-white p-1 narrow:order-last narrow:col-span-2"
+          className="flex gap-0.5 justify-self-center rounded-full border border-edge bg-white p-1 narrow:order-last narrow:col-span-2 narrow:justify-self-stretch narrow:overflow-x-auto narrow:[scrollbar-width:none]"
         >
           {nav.map((item) => {
             const active = pathname === item.href || pathname.startsWith(item.href + "/");
@@ -75,7 +78,9 @@ export function AppHeader({
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "inline-flex h-[38px] items-center justify-center rounded-full px-4 text-[14px] font-semibold whitespace-nowrap no-underline narrow:flex-1 narrow:px-2",
+                  "inline-flex h-[38px] items-center justify-center rounded-full text-[14px] font-semibold whitespace-nowrap no-underline narrow:flex-1 narrow:px-2",
+                  // Six admin pills need a little less room each than the student four.
+                  variant === "admin" ? "px-3" : "px-4",
                   active ? "bg-ink text-white hover:text-white" : "text-ink-2 hover:text-ink hover-fine:bg-hairline",
                 )}
               >
