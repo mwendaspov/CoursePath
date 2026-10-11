@@ -64,10 +64,11 @@ export async function signUp(input: { name: string; email: string; password: str
   return user;
 }
 
-export async function completeProfile(input: { studentId: string; programme: string; year: number }) {
+/** Marks the session's profile complete once /welcome has saved the student. Class level replaces year of study. */
+export async function completeProfile(input: { studentId: string; programme: string }) {
   const user = await getSessionUser();
   if (!user) return null;
-  const next = { ...user, studentId: input.studentId.trim(), programme: input.programme, year: input.year };
+  const next = { ...user, studentId: input.studentId.trim(), programme: input.programme, year: null };
   await setSessionUser(next);
   return next;
 }

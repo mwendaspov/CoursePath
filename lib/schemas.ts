@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { formatCode } from "./utils";
 
 // Validation rules and messages from APP_HANDOFF.md section 6. Shared by the
 // forms (React Hook Form) and the server actions.
@@ -20,9 +21,50 @@ export const signUpSchema = z.object({
 });
 
 export const profileSchema = z.object({
-  studentId: z.string().trim().min(1, "Enter your student ID. You'll find it on your student card."),
+  studentId: z
+    .string()
+    .trim()
+    .min(1, "Enter your student ID. You'll find it on your student card.")
+    .regex(/^\d{6}$/, "Your student ID has 6 digits."),
   programme: z.string().min(1, "Choose your programme."),
-  year: z.string().min(1, "Choose your year of study."),
+  /** One row per required module; a ticked one needs its grade. */
+  completed: z
+    .array(z.object({ code: z.string(), ticked: z.boolean(), grade: z.string() }))
+    .superRefine((rows, ctx) =>
+      rows.forEach((r, i) => {
+        if (r.ticked && !r.grade) ctx.addIssue({ code: "custom", path: [i, "grade"], message: `Choose your grade for ${formatCode(r.code)}.` });
+      }),
+    ),
+  /** Placement subject (IST, ENG, MTH) to how it was cleared; empty when it hasn't been. */
+  placements: z.record(z.string(), z.enum(["", "exam", "remedial_course"])),
+});
+
+// Date order, duplicate terms and duplicate section codes are left to the
+// database, which refuses them with its own message.
+
+export const termSchema = z.object({
+  season: z.string().refine((v) => ["fall", "spring", "summer"].includes(v), "Choose a season."),
+  year: z.string().regex(/^\d{4}$/, "Enter the year, like 2027."),
+  startsOn: z.string().min(1, "Enter the day classes begin."),
+  endsOn: z.string().min(1, "Enter the last day of the term."),
+  registrationOpensOn: z.string().min(1, "Enter the day registration opens."),
+  registrationClosesOn: z.string().min(1, "Enter the day registration closes."),
+});
+
+export const sectionSchema = z.object({
+  termId: z.string().min(1, "Choose a term."),
+  module: z.string().min(1, "Choose a module."),
+  code: z.string().trim().min(1, "Enter a section code, like A."),
+  capacity: z.string().regex(/^\d+$/, "Enter the number of seats."),
+  instructor: z.string().trim(),
+  meetings: z.array(
+    z.object({
+      weekday: z.string().min(1, "Choose a day for each class."),
+      startsAt: z.string().min(1, "Enter a start time for each class."),
+      endsAt: z.string().min(1, "Enter an end time for each class."),
+      room: z.string().trim(),
+    }),
+  ),
 });
 
 export const moduleSchema = z.object({
@@ -44,3 +86,5 @@ export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
 export type ProfileValues = z.infer<typeof profileSchema>;
 export type ModuleValues = z.infer<typeof moduleSchema>;
+export type TermValues = z.infer<typeof termSchema>;
+export type SectionValues = z.infer<typeof sectionSchema>;

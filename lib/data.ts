@@ -4,8 +4,11 @@ import { cache } from "react";
 import { db } from "./db";
 import * as q from "./db/queries";
 import * as s from "./db/schema";
+import { getSessionUser } from "./auth";
 import { criticalPath, dependents, findLoops } from "./graph";
 import type {
+  AdminSection,
+  AdminTerm,
   Category,
   ClassMeeting,
   CreditSummary,
@@ -13,6 +16,8 @@ import type {
   Module,
   ModuleState,
   NextStep,
+  OnboardingOptions,
+  Refusal,
   RegistrationWindow,
   Section,
   StudentModule,
@@ -31,14 +36,25 @@ const TIME_ZONE = "Africa/Nairobi";
 /* ---------------------------------------------------------- who and when */
 
 /**
- * The signed-in student. Until Meeting 4 wires Better Auth this is the dev-only
- * DEV_STUDENT_ID from .env (see scripts/dev-student.ts). Remove it in Meeting 4.
+ * The signed-in student: the session's email matched to a student profile, so a
+ * student who finished /welcome sees their own map. Until Meeting 4 wires Better
+ * Auth, a session without a profile falls back to the dev-only DEV_STUDENT_ID from
+ * .env (see scripts/dev-student.ts). Remove the fallback in Meeting 4.
  */
-function currentStudentId() {
+const currentStudentId = cache(async () => {
+  const session = await getSessionUser();
+  if (session) {
+    const [row] = await db
+      .select({ id: s.students.userId })
+      .from(s.students)
+      .innerJoin(s.user, eq(s.user.id, s.students.userId))
+      .where(eq(s.user.email, session.email.toLowerCase()));
+    if (row) return row.id;
+  }
   const id = process.env.DEV_STUDENT_ID;
   if (!id) throw new Error("DEV_STUDENT_ID isn't set. Run `npm run db:dev-student` and put the ID it prints in .env.");
   return id;
-}
+});
 
 /** Today in Nairobi as YYYY-MM-DD, the same shape Postgres dates come back in. */
 function today() {
@@ -188,7 +204,7 @@ const toStudentModule = (m: Row): StudentModule => ({
 
 /** Every module in the student's programme, required and pool options alike. */
 const programmeModules = cache(async (): Promise<Row[]> => {
-  const studentId = currentStudentId();
+  const studentId = await currentStudentId();
   const programme = await studentProgramme(studentId);
   const [rows, graph, offered] = await Promise.all([q.getStudentModules(studentId), programmeGraph(programme.id), offeredTerms()]);
   const nodes = new Map(graph.nodes.map((n) => [n.code, n]));
@@ -218,7 +234,7 @@ const isChosen = (m: Row, planned: Set<string>) => m.state === "completed" || m.
 
 /** The student's route: required modules plus the pool modules they've chosen. */
 const route = cache(async () => {
-  const [modules, planned] = await Promise.all([programmeModules(), plannedCodes(currentStudentId())]);
+  const [modules, planned] = await Promise.all([programmeModules(), plannedCodes(await currentStudentId())]);
   return modules.filter((m) => m.isRequired || isChosen(m, planned));
 });
 
@@ -235,7 +251,7 @@ const NUMERALS = ["I", "II", "III", "IV", "V", "VI"];
  * divided by a pool module's credits. Each slot sits where the form places its pool.
  */
 const poolSlots = cache(async (): Promise<Row[]> => {
-  const studentId = currentStudentId();
+  const studentId = await currentStudentId();
   const [modules, planned, summary] = await Promise.all([programmeModules(), plannedCodes(studentId), creditSummary(studentId)]);
   const slots: Row[] = [];
   for (const category of summary.categories) {
@@ -305,7 +321,7 @@ export async function getPrerequisiteChain(code: string) {
  * Nothing here is stored: it's worked out on every request.
  */
 const projection = cache(async () => {
-  const studentId = currentStudentId();
+  const studentId = await currentStudentId();
   const [modules, slots, enrolled, levels, summary, current] = await Promise.all([
     route(),
     poolSlots(),
@@ -358,7 +374,7 @@ export async function getPlan(): Promise<Term[]> {
 }
 
 export async function getCreditSummary(): Promise<CreditSummary> {
-  const studentId = currentStudentId();
+  const studentId = await currentStudentId();
   const [summary, byTerm, plan] = await Promise.all([creditSummary(studentId), q.getCreditsByTerm(studentId), projection()]);
   const [y, m, d] = today().split("-").map(Number);
   return {
@@ -395,7 +411,7 @@ export async function getRegistrationDraft(): Promise<DraftItem[]> {
     .select({ code: s.modules.code })
     .from(s.plannedModules)
     .innerJoin(s.modules, eq(s.modules.id, s.plannedModules.moduleId))
-    .where(and(eq(s.plannedModules.studentId, currentStudentId()), eq(s.plannedModules.termId, t.id)));
+    .where(and(eq(s.plannedModules.studentId, await currentStudentId()), eq(s.plannedModules.termId, t.id)));
   return rows.map((r) => ({ code: r.code, section: "" }));
 }
 
@@ -445,7 +461,7 @@ export async function getSections(): Promise<Record<string, Section[]>> {
 export async function getWeek() {
   const d = today();
   const term = await currentTerm();
-  const timetable = term ? await q.getTimetable(currentStudentId(), term.id) : [];
+  const timetable = term ? await q.getTimetable(await currentStudentId(), term.id) : [];
   const classes: ClassMeeting[] = timetable.map((c) => ({
     code: c.code,
     title: c.title,
@@ -471,7 +487,7 @@ export async function getWeek() {
 }
 
 export async function getNextSteps(): Promise<NextStep[]> {
-  const studentId = currentStudentId();
+  const studentId = await currentStudentId();
   const [modules, reg, summary, last] = await Promise.all([getStudentModules(), getRegistrationWindow(), creditSummary(studentId), lastRegistration(studentId)]);
   const ready = modules.filter((m) => m.state === "ready");
   const electives = summary.categories.find((c) => c.code === "swe_electives");
@@ -543,7 +559,7 @@ export async function saveRegistration(items: DraftItem[]) {
   });
   if (errors.length) return { ok: false as const, errors };
 
-  const result = await q.confirmRegistration(currentStudentId(), ids);
+  const result = await q.confirmRegistration(await currentStudentId(), ids);
   if (result.ok) return { ok: true as const };
   const named = items.find((i) => result.message.startsWith(formatCode(i.code))) ?? items.find((i) => result.message.includes(formatCode(i.code)));
   return { ok: false as const, errors: [{ code: named?.code, message: result.message }] };
@@ -631,6 +647,303 @@ export async function saveModule(input: Pick<Module, "code" | "title" | "credits
 /** The programme an admin manages. */
 export async function getManagedProgramme() {
   return (await managedProgramme()).name;
+}
+
+/**
+ * The constraint a write broke (CHECK, UNIQUE, FOREIGN KEY or PRIMARY KEY), so the
+ * database's refusal can be shown in words. Null when it wasn't a constraint.
+ */
+function brokenConstraint(err: unknown) {
+  const pg = ((err as { cause?: unknown })?.cause ?? err) as { code?: string; constraint_name?: string };
+  return pg?.code?.startsWith("23") ? (pg.constraint_name ?? null) : null;
+}
+
+/** The message a trigger raised (SQLSTATE P0001), which is written to be shown as is. */
+function triggerMessage(err: unknown) {
+  const pg = ((err as { cause?: unknown })?.cause ?? err) as { code?: string; message?: string };
+  return pg?.code === "P0001" ? (pg.message ?? null) : null;
+}
+
+const refused = (field: string | null, message: string): Refusal => ({ ok: false, field, message });
+
+/* -------------------------------------------------------------- terms */
+
+const seasonName = (season: Season) => `${season[0].toUpperCase()}${season.slice(1)}`;
+
+export async function listTerms(): Promise<AdminTerm[]> {
+  const rows = await db
+    .select({
+      id: s.terms.id,
+      season: s.terms.season,
+      year: s.terms.year,
+      startsOn: s.terms.startsOn,
+      endsOn: s.terms.endsOn,
+      registrationOpensOn: s.terms.registrationOpensOn,
+      registrationClosesOn: s.terms.registrationClosesOn,
+      sections: sql<number>`count(${s.sections.id})::int`,
+    })
+    .from(s.terms)
+    .leftJoin(s.sections, eq(s.sections.termId, s.terms.id))
+    .groupBy(s.terms.id)
+    .orderBy(asc(s.terms.startsOn));
+  const d = today();
+  return rows.map((r) => ({
+    ...r,
+    name: termName(r),
+    status:
+      r.registrationOpensOn <= d && d <= r.registrationClosesOn
+        ? ("registration" as const)
+        : r.startsOn <= d && d <= r.endsOn
+          ? ("now" as const)
+          : d < r.startsOn
+            ? ("upcoming" as const)
+            : ("ended" as const),
+  }));
+}
+
+type TermInput = Omit<AdminTerm, "id" | "name" | "sections" | "status"> & { id: number | null };
+
+/** Adds or updates a term. Date order and duplicates are left to the database, and its refusal comes back in words. */
+export async function saveTerm(input: TermInput): Promise<{ ok: true; id: number } | Refusal> {
+  const values = {
+    season: input.season,
+    year: input.year,
+    startsOn: input.startsOn,
+    endsOn: input.endsOn,
+    registrationOpensOn: input.registrationOpensOn,
+    registrationClosesOn: input.registrationClosesOn,
+  };
+  try {
+    const [row] = input.id
+      ? await db.update(s.terms).set(values).where(eq(s.terms.id, input.id)).returning({ id: s.terms.id })
+      : await db.insert(s.terms).values(values).returning({ id: s.terms.id });
+    return { ok: true, id: row.id };
+  } catch (err) {
+    switch (brokenConstraint(err)) {
+      case "terms_dates_order":
+        return refused("endsOn", "The term has to end after it starts. Check the end date.");
+      case "terms_registration_order":
+        return refused("registrationClosesOn", "Registration has to close on or after the day it opens.");
+      case "terms_season_year_key":
+        return refused("season", `${seasonName(input.season)} ${input.year} is already in the list. Edit that term instead.`);
+      case "terms_year_range":
+        return refused("year", "Use a year between 2000 and 2100.");
+    }
+    throw err;
+  }
+}
+
+/** Deletes a term and its sections. The database refuses while students are registered in any of them. */
+export async function deleteTerm(id: number): Promise<{ ok: true } | Refusal> {
+  try {
+    await db.delete(s.terms).where(eq(s.terms.id, id));
+    return { ok: true };
+  } catch (err) {
+    if (brokenConstraint(err) === "enrollments_section_id_sections_id_fk") {
+      return refused(null, "Students are registered in this term's sections, so it can't be deleted.");
+    }
+    throw err;
+  }
+}
+
+/* ----------------------------------------------------------- sections */
+
+/** Each section in a term with its weekly classes and how many students hold a seat. */
+export async function listSections(termId: number): Promise<AdminSection[]> {
+  const [rows, meetings] = await Promise.all([
+    db
+      .select({
+        id: s.sections.id,
+        termId: s.sections.termId,
+        module: s.modules.code,
+        title: s.modules.title,
+        code: s.sections.code,
+        capacity: s.sections.capacity,
+        instructor: s.sections.instructor,
+        enrolled: sql<number>`(SELECT count(*)::int FROM enrollments e WHERE e.section_id = ${s.sections.id} AND e.status = 'registered')`,
+      })
+      .from(s.sections)
+      .innerJoin(s.modules, eq(s.modules.id, s.sections.moduleId))
+      .where(eq(s.sections.termId, termId))
+      .orderBy(asc(s.modules.code), asc(s.sections.code)),
+    db
+      .select({
+        sectionId: s.sectionMeetings.sectionId,
+        weekday: s.sectionMeetings.weekday,
+        startsAt: s.sectionMeetings.startsAt,
+        endsAt: s.sectionMeetings.endsAt,
+        room: s.sectionMeetings.room,
+      })
+      .from(s.sectionMeetings)
+      .innerJoin(s.sections, eq(s.sections.id, s.sectionMeetings.sectionId))
+      .where(eq(s.sections.termId, termId))
+      .orderBy(asc(s.sectionMeetings.weekday), asc(s.sectionMeetings.startsAt)),
+  ]);
+  return rows.map((r) => ({
+    ...r,
+    instructor: r.instructor ?? "",
+    meetings: meetings
+      .filter((m) => m.sectionId === r.id)
+      .map((m) => ({ weekday: m.weekday, startsAt: m.startsAt.slice(0, 5), endsAt: m.endsAt.slice(0, 5), room: m.room ?? "" })),
+  }));
+}
+
+/** Modules a section can be for: the managed programme's catalogue, by code. */
+export async function listSectionModules() {
+  const programme = await managedProgramme();
+  return (await programmeGraph(programme.id)).nodes
+    .map(({ code, title }) => ({ code, title }))
+    .sort((a, b) => a.code.localeCompare(b.code));
+}
+
+type SectionInput = Omit<AdminSection, "id" | "title" | "enrolled"> & { id: number | null };
+
+/**
+ * Adds or updates a section and replaces its weekly classes, in one transaction.
+ * Duplicate codes, capacity and class times are left to the database.
+ */
+export async function saveSection(input: SectionInput): Promise<{ ok: true; id: number } | Refusal> {
+  try {
+    const id = await db.transaction(async (tx) => {
+      const [m] = await tx.select({ id: s.modules.id }).from(s.modules).where(eq(s.modules.code, input.module));
+      const values = { termId: input.termId, moduleId: m.id, code: input.code, capacity: input.capacity, instructor: input.instructor || null };
+      const [row] = input.id
+        ? await tx.update(s.sections).set(values).where(eq(s.sections.id, input.id)).returning({ id: s.sections.id })
+        : await tx.insert(s.sections).values(values).returning({ id: s.sections.id });
+      await tx.delete(s.sectionMeetings).where(eq(s.sectionMeetings.sectionId, row.id));
+      if (input.meetings.length) {
+        await tx.insert(s.sectionMeetings).values(
+          input.meetings.map((x) => ({ sectionId: row.id, weekday: x.weekday, startsAt: x.startsAt, endsAt: x.endsAt, room: x.room || null })),
+        );
+      }
+      return row.id;
+    });
+    return { ok: true, id };
+  } catch (err) {
+    switch (brokenConstraint(err)) {
+      case "sections_module_term_code_key": {
+        const [t] = await db.select({ season: s.terms.season, year: s.terms.year }).from(s.terms).where(eq(s.terms.id, input.termId));
+        return refused("code", `${formatCode(input.module)} already has a section ${input.code}${t ? ` in ${termName(t)}` : ""}. Use another code.`);
+      }
+      case "sections_code_format":
+        return refused("code", "Use a section code like A, B or A1.");
+      case "sections_capacity_positive":
+        return refused("capacity", "Capacity has to be at least 1.");
+      case "section_meetings_time_order":
+        return refused("meetings", "Each class has to end after it starts.");
+      case "section_meetings_section_id_weekday_starts_at_pk":
+        return refused("meetings", "Two classes can't start at the same time on the same day.");
+      case "section_meetings_weekday_range":
+        return refused("meetings", "Choose a day for each class.");
+    }
+    throw err;
+  }
+}
+
+/** Deletes a section and its classes. The database refuses while students hold a seat in it. */
+export async function deleteSection(id: number): Promise<{ ok: true } | Refusal> {
+  try {
+    await db.delete(s.sections).where(eq(s.sections.id, id));
+    return { ok: true };
+  } catch (err) {
+    if (brokenConstraint(err) === "enrollments_section_id_sections_id_fk") {
+      return refused(null, "Students are registered in this section, so it can't be deleted.");
+    }
+    throw err;
+  }
+}
+
+/* ------------------------------------------------------------- onboarding */
+
+/** What /welcome offers: each programme's required modules by year, passing grades and the placement exams. */
+export async function getOnboardingOptions(): Promise<OnboardingOptions> {
+  const [programmes, rows, grades, placements] = await Promise.all([
+    db.select({ id: s.programmes.id, code: s.programmes.code, name: s.programmes.name }).from(s.programmes).orderBy(asc(s.programmes.name)),
+    db
+      .select({
+        programmeId: s.programmeModules.programmeId,
+        code: s.modules.code,
+        title: s.modules.title,
+        credits: s.modules.credits,
+        year: s.programmeModules.recommendedYear,
+        semester: s.programmeModules.recommendedSemester,
+      })
+      .from(s.programmeModules)
+      .innerJoin(s.modules, eq(s.modules.id, s.programmeModules.moduleId))
+      .where(eq(s.programmeModules.isRequired, true))
+      .orderBy(asc(s.programmeModules.recommendedYear), asc(s.programmeModules.recommendedSemester), asc(s.modules.code)),
+    db.select({ code: s.grades.code }).from(s.grades).where(eq(s.grades.isPass, true)).orderBy(desc(s.grades.rank)),
+    db
+      .select({ subject: s.placementTests.subject, name: s.placementTests.name, remedial: s.placementTests.remedialCourseCode })
+      .from(s.placementTests)
+      .orderBy(asc(s.placementTests.subject)),
+  ]);
+  return {
+    programmes: programmes.map((p) => ({
+      code: p.code,
+      name: p.name,
+      modules: rows.filter((r) => r.programmeId === p.id).map(({ code, title, credits, year, semester }) => ({ code, title, credits, year, semester })),
+    })),
+    grades: grades.map((g) => g.code),
+    placements,
+  };
+}
+
+/**
+ * Finishes /welcome: the student's profile, the modules they've already passed and
+ * their placement exams, in one transaction. Until Meeting 4 wires Better Auth, the
+ * auth user row is created here from the sample session's name and email.
+ */
+export async function createStudentProfile(input: {
+  name: string;
+  email: string;
+  studentNumber: string;
+  programme: string;
+  completed: { code: string; grade: string }[];
+  placements: { subject: string; method: "exam" | "remedial_course" }[];
+}): Promise<{ ok: true; programme: string } | Refusal> {
+  const email = input.email.trim().toLowerCase();
+  try {
+    return await db.transaction(async (tx) => {
+      const [programme] = await tx.select({ id: s.programmes.id, name: s.programmes.name }).from(s.programmes).where(eq(s.programmes.code, input.programme));
+      if (!programme) return refused("programme", "Choose your programme.");
+
+      const [found] = await tx.select({ id: s.user.id }).from(s.user).where(eq(s.user.email, email));
+      const [user] = found ? [found] : await tx.insert(s.user).values({ name: input.name, email, role: "student" }).returning({ id: s.user.id });
+      await tx.insert(s.students).values({ userId: user.id, studentNumber: input.studentNumber, programmeId: programme.id });
+
+      if (input.completed.length) {
+        const ids = await tx
+          .select({ id: s.modules.id, code: s.modules.code })
+          .from(s.modules)
+          .where(inArray(s.modules.code, input.completed.map((c) => c.code)));
+        const idOf = new Map(ids.map((r) => [r.code, r.id]));
+        await tx
+          .insert(s.priorCredits)
+          .values(input.completed.filter((c) => idOf.has(c.code)).map((c) => ({ studentId: user.id, moduleId: idOf.get(c.code)!, grade: c.grade })));
+      }
+      if (input.placements.length) {
+        const tests = await tx.select({ id: s.placementTests.id, subject: s.placementTests.subject }).from(s.placementTests);
+        const idOf = new Map(tests.map((t) => [t.subject, t.id]));
+        await tx
+          .insert(s.studentPlacements)
+          .values(input.placements.filter((p) => idOf.has(p.subject)).map((p) => ({ studentId: user.id, placementTestId: idOf.get(p.subject)!, method: p.method })));
+      }
+      return { ok: true as const, programme: programme.name };
+    });
+  } catch (err) {
+    switch (brokenConstraint(err)) {
+      case "students_student_number_unique":
+        return refused("studentId", `Student ID ${input.studentNumber} is already registered. Check the number on your student card.`);
+      case "students_number_format":
+        return refused("studentId", "Your student ID has 6 digits.");
+      case "students_pkey":
+        return refused(null, "This account already has a student profile. Sign out and sign in again to see it.");
+    }
+    const message = triggerMessage(err);
+    if (message) return refused(null, message);
+    throw err;
+  }
 }
 
 /* ---------------------------------------------------------------- helpers */
