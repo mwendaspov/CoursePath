@@ -106,3 +106,55 @@ export interface NextStep {
   action?: { label: string; href: string; primary?: boolean };
   done?: boolean;
 }
+
+/** What /welcome offers: each programme's required modules, passing grades and the placement exams. */
+export interface OnboardingOptions {
+  programmes: {
+    code: string;
+    name: string;
+    modules: { code: string; title: string; credits: number; year: number; semester: number }[];
+  }[];
+  grades: string[];
+  placements: { subject: string; name: string; remedial: string }[];
+}
+
+export type Season = "fall" | "spring" | "summer";
+
+/** A term as the admin Terms page shows it. Dates are YYYY-MM-DD. */
+export interface AdminTerm {
+  id: number;
+  name: string;
+  season: Season;
+  year: number;
+  startsOn: string;
+  endsOn: string;
+  registrationOpensOn: string;
+  registrationClosesOn: string;
+  sections: number;
+  /** Where today (Nairobi) falls against the term's dates. */
+  status: "now" | "registration" | "upcoming" | "ended";
+}
+
+/** One weekly class of a section. weekday: 1 = Monday … 7 = Sunday; times are HH:MM. */
+export interface SectionMeeting {
+  weekday: number;
+  startsAt: string;
+  endsAt: string;
+  room: string;
+}
+
+/** A section as the admin Sections page shows it. */
+export interface AdminSection {
+  id: number;
+  termId: number;
+  module: string;
+  title: string;
+  code: string;
+  capacity: number;
+  instructor: string;
+  meetings: SectionMeeting[];
+  enrolled: number;
+}
+
+/** A save the database refused: its message, and the form field it belongs to when there is one. */
+export type Refusal = { ok: false; field: string | null; message: string };

@@ -1,18 +1,11 @@
 import type { SessionUser } from "./types";
 
-// What's left of the sample data from APP_HANDOFF.md section 9. The catalogue,
-// progress and registration now come from Postgres (lib/data.ts). Only the
-// sample sign-in (lib/auth.ts, replaced by Better Auth in Meeting 4) and the
-// /welcome programme list (replaced in phase 4) still read this file.
+// What's left of the sample data from APP_HANDOFF.md section 9. Everything else
+// now comes from Postgres (lib/data.ts). Only the sample sign-in (lib/auth.ts,
+// replaced by Better Auth in Meeting 4) still reads this file.
 
 /** Sample password for both sample accounts. */
 export const SAMPLE_PASSWORD = "routeplanner";
-
-export const PROGRAMMES = [
-  "BSc Software Engineering",
-  "BSc Information Systems and Technology",
-  "BSc Applied Computer Technology",
-] as const;
 
 export const SAMPLE_STUDENT: SessionUser = {
   name: "Wanjiru Kamau",

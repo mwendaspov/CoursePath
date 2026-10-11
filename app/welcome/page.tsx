@@ -4,7 +4,7 @@ import { signOutAction } from "@/app/actions";
 import { LogoMark } from "@/components/app/icons";
 import { WelcomeForm } from "@/components/welcome/WelcomeForm";
 import { getSessionUser, homeFor } from "@/lib/auth";
-import { PROGRAMMES } from "@/lib/sample-data";
+import { getOnboardingOptions } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Finish your profile | CoursePath" };
 
@@ -13,6 +13,7 @@ export default async function WelcomePage() {
   if (!user) redirect("/sign-in?next=/welcome");
   if (homeFor(user) !== "/welcome") redirect(homeFor(user));
   const firstName = user.name.split(" ")[0];
+  const options = await getOnboardingOptions();
 
   return (
     <div className="min-h-screen bg-bg text-ink">
@@ -31,7 +32,7 @@ export default async function WelcomePage() {
         </div>
       </header>
       <main className="mx-auto grid max-w-[1360px] grid-cols-[minmax(0,520px)_minmax(0,1fr)] items-start gap-16 px-10 pt-12 pb-14 narrow:grid-cols-1 narrow:gap-10 narrow:px-4 narrow:pt-8">
-        <WelcomeForm firstName={firstName} programmes={[...PROGRAMMES]} />
+        <WelcomeForm firstName={firstName} options={options} />
         <MapPreview />
       </main>
     </div>
@@ -76,8 +77,7 @@ function MapPreview() {
         </svg>
         <div className="absolute inset-0 grid place-items-center p-4">
           <p className="m-0 max-w-[32ch] rounded-[14px] bg-white px-[18px] py-3.5 text-center text-[14px] leading-[1.5] text-ink-2 shadow-[0_8px_24px_-12px_rgba(21,23,28,.25)]">
-            Choose your programme and year, and your modules fill in here with what you&apos;ve passed and what opens
-            next.
+            Choose your programme and tick what you&apos;ve passed, and your map fills in with what opens next.
           </p>
         </div>
       </div>
