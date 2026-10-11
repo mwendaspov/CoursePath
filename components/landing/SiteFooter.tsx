@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useRef } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
 import { LogoMark } from "./icons";
+import { PHOTO_CREDITS } from "./photos";
 
 function Wordmark({ fill }: { fill: string }) {
   return (
@@ -100,6 +101,13 @@ export function SiteFooter() {
           Map my degree
         </Link>
       </div>
+      <p className="px-14 pt-6 text-[13px] text-[#D3D9FA] narrow:px-5">
+        Photos by {PHOTO_CREDITS.join(", ")} on{" "}
+        <a className="foot-link text-[#D3D9FA]" href="https://unsplash.com/">
+          Unsplash
+        </a>
+        .
+      </p>
     </footer>
   );
 }

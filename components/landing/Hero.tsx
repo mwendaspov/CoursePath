@@ -1,12 +1,17 @@
 "use client";
 
+import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import Image from "next/image";
 import Link from "next/link";
-import { useRef } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { gsap, MOTION_OK, useGSAP } from "@/lib/gsap";
+import { cn } from "@/lib/utils";
 import { ArrowRight } from "./icons";
+import { HERO_SLIDES } from "./photos";
+
+const SLIDE_MS = 6000;
 
 // data-hero marks what the load timeline animates; data-d is the start offset in ms.
-// Offsets and durations are lifted from the reference's CSS keyframes.
 export function Hero() {
   const root = useRef<HTMLElement>(null);
 
@@ -26,37 +31,26 @@ export function Hero() {
             at(el),
           );
         });
-        q('[data-hero="draw"]').forEach((el) => {
-          tl.fromTo(el, { strokeDashoffset: 1 }, { strokeDashoffset: 0, duration: 0.9, ease: "cp-ease-io" }, at(el));
-        });
-        q('[data-hero="stop"]').forEach((el) => {
-          tl.fromTo(
-            el,
-            { opacity: 0, scale: 0.9, transformOrigin: "50% 50%" },
-            { opacity: 1, scale: 1, duration: 0.42 },
-            at(el),
-          );
-        });
       });
     },
     { scope: root },
   );
 
   return (
-    <section ref={root} id="top" className="wrap flex min-h-[min(100vh,860px)] items-center pt-[72px] pb-24">
-      <div className="grid w-full grid-cols-[minmax(0,5fr)_minmax(0,6fr)] items-center gap-16 narrow:grid-cols-[minmax(0,1fr)] narrow:gap-10">
-        <div className="flex flex-col gap-7">
+    <section ref={root} id="top" className="px-4 pt-2 pb-24 narrow:px-2">
+      <div className="mx-auto flex max-w-[1408px] flex-col items-center gap-12 rounded-[48px] bg-[radial-gradient(120%_70%_at_50%_0%,#FFFFFF_0%,#ECEDEA_100%)] px-6 pt-[88px] pb-14 narrow:gap-9 narrow:rounded-[32px] narrow:px-3 narrow:pt-14 narrow:pb-8">
+        <div className="flex max-w-[860px] flex-col items-center gap-6 px-4 text-center">
           <h1
             data-hero="rise"
-            className="display text-[76px] leading-[0.98] font-bold tracking-[-0.035em] narrow:text-[48px]"
+            className="display text-[76px] leading-[0.98] font-bold tracking-[-0.035em] narrow:text-[46px]"
           >
             Every prerequisite, on one map.
           </h1>
-          <p data-hero="rise" data-d="90" className="max-w-[44ch] text-[20px] leading-[1.55] text-ink-2">
-            CoursePath draws your prerequisite chains as a route, so you register for the right modules the first
-            time.
+          <p data-hero="rise" data-d="90" className="max-w-[44ch] text-[20px] leading-[1.55] text-ink-2 narrow:text-[18px]">
+            CoursePath draws your prerequisite chains as a route, so you and your advisor register for the right
+            modules the first time.
           </p>
-          <div data-hero="rise" data-d="180" className="flex flex-wrap gap-3">
+          <div data-hero="rise" data-d="180" className="flex flex-wrap justify-center gap-3">
             <Link className="btn btn-primary" href="/sign-up">
               Map my degree <ArrowRight />
             </Link>
@@ -66,91 +60,96 @@ export function Hero() {
           </div>
         </div>
 
-        <figure className="flex flex-col gap-4">
-          <div
-            data-hero="rise"
-            data-d="120"
-            className="panel rounded-[28px] border border-[#E2E4E8] p-5 shadow-[0_1px_0_rgba(21,23,28,.06),0_24px_60px_-28px_rgba(21,23,28,.28)]"
-          >
-            <HeroMap />
-          </div>
-          <figcaption data-hero="rise" data-d="300" className="flex flex-wrap items-center gap-[22px] text-[14px] text-ink-2">
-            <span className="inline-flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <circle cx="7" cy="7" r="6" fill="#15171C" />
-              </svg>
-              Completed
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <circle cx="7" cy="7" r="5" fill="#FFFFFF" stroke="var(--accent)" strokeWidth="3" />
-              </svg>
-              Ready to take
-            </span>
-            <span className="inline-flex items-center gap-2">
-              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
-                <circle cx="7" cy="7" r="5" fill="#FFFFFF" stroke="#A9AEB6" strokeWidth="2.5" />
-              </svg>
-              Locked
-            </span>
-            <span className="ml-auto text-ink-3">Sample route. Module codes are illustrative.</span>
-          </figcaption>
-        </figure>
+        <div data-hero="rise" data-d="240" className="w-full max-w-[880px]">
+          <HeroCarousel />
+        </div>
       </div>
     </section>
   );
 }
 
-function HeroMap() {
+const REDUCE = "(prefers-reduced-motion: reduce)";
+function subscribeReduce(onChange: () => void) {
+  const mq = window.matchMedia(REDUCE);
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+/** Photo card that cross-fades every few seconds. Starts paused when the visitor prefers reduced motion. */
+function HeroCarousel() {
+  const [index, setIndex] = useState(0);
+  const reduce = useSyncExternalStore(subscribeReduce, () => window.matchMedia(REDUCE).matches, () => false);
+  // null until the visitor presses pause or play.
+  const [chosen, setChosen] = useState<boolean | null>(null);
+  const playing = chosen ?? !reduce;
+  const count = HERO_SLIDES.length;
+
+  useEffect(() => {
+    if (!playing) return;
+    const id = setTimeout(() => setIndex((i) => (i + 1) % count), SLIDE_MS);
+    return () => clearTimeout(id);
+  }, [playing, index, count]);
+
+  const go = (step: number) => setIndex((i) => (i + step + count) % count);
+  const control =
+    "grid size-11 place-items-center rounded-full bg-[#E3E5E8] text-ink transition-[background-color,transform] duration-200 active:scale-95 hover-fine:bg-[#D6D9DE]";
+
   return (
-    <svg
-      viewBox="0 0 660 460"
-      width="100%"
-      role="img"
-      aria-label="Sample prerequisite map. SWE1010, SWE2020, MTH1109 and MTH2210 are completed. SWE3030 is ready to take. SWE4040, SWE4900 and SWE3050 are locked."
-      className="block overflow-visible"
-    >
-      <g fill="none" strokeLinecap="round" strokeLinejoin="round" strokeWidth="12">
-        <path data-hero="draw" data-d="200" pathLength={1} d="M60 380 H220 L300 300 H380 L460 220 H540 V100" stroke="#D3D6DB" />
-        <path data-hero="draw" data-d="260" pathLength={1} d="M60 180 H240 L360 300 H380" stroke="#D3D6DB" />
-        <path data-hero="draw" data-d="320" pathLength={1} d="M380 300 L460 380 H580" stroke="#D3D6DB" />
-        <path data-hero="draw" data-d="420" pathLength={1} d="M60 380 H220" stroke="#15171C" />
-        <path data-hero="draw" data-d="440" pathLength={1} d="M60 180 H170" stroke="#15171C" />
-        <path data-hero="draw" data-d="620" pathLength={1} d="M220 380 L300 300 H380" stroke="var(--accent)" />
-        <path data-hero="draw" data-d="640" pathLength={1} d="M170 180 H240 L360 300 H380" stroke="var(--accent)" />
-      </g>
-      <g>
-        <circle data-hero="stop" data-d="500" cx="60" cy="380" r="11" fill="#15171C" />
-        <circle data-hero="stop" data-d="540" cx="220" cy="380" r="11" fill="#15171C" />
-        <circle data-hero="stop" data-d="500" cx="60" cy="180" r="11" fill="#15171C" />
-        <circle data-hero="stop" data-d="540" cx="170" cy="180" r="11" fill="#15171C" />
-        {/* fill-opacity, not opacity: the pop tween animates opacity to 1. */}
-        <circle data-hero="stop" data-d="900" cx="380" cy="300" r="28" fill="var(--accent)" fillOpacity="0.14" />
-        <circle data-hero="stop" data-d="860" cx="380" cy="300" r="15" fill="#FFFFFF" stroke="var(--accent)" strokeWidth="5" />
-        <circle data-hero="stop" data-d="700" cx="540" cy="220" r="10" fill="#FFFFFF" stroke="#A9AEB6" strokeWidth="4" />
-        <circle data-hero="stop" data-d="740" cx="540" cy="100" r="10" fill="#FFFFFF" stroke="#A9AEB6" strokeWidth="4" />
-        <circle data-hero="stop" data-d="720" cx="580" cy="380" r="10" fill="#FFFFFF" stroke="#A9AEB6" strokeWidth="4" />
-      </g>
-      <g data-hero="rise" data-d="760" className="mono" fontSize="14" fontWeight="600" fill="#15171C">
-        <text x="60" y="420" textAnchor="middle">SWE1010</text>
-        <text x="220" y="420" textAnchor="middle">SWE2020</text>
-        <text x="60" y="152" textAnchor="middle">MTH1109</text>
-        <text x="170" y="152" textAnchor="middle">MTH2210</text>
-        <text x="408" y="296" fill="var(--accent)" fontSize="16">SWE3030</text>
-        <text
-          x="408"
-          y="318"
-          fill="var(--accent)"
-          fontWeight="500"
-          fontSize="13"
-          style={{ fontFamily: "var(--font-body), sans-serif" }}
+    <div role="region" aria-roledescription="carousel" aria-label="Students and advisors" className="flex flex-col items-center gap-7">
+      <div
+        aria-live={playing ? "off" : "polite"}
+        className="relative aspect-[3/2] w-full overflow-hidden rounded-[44px] bg-[#DDE0E3] shadow-[0_1px_0_rgba(21,23,28,.05),0_40px_80px_-40px_rgba(21,23,28,.45)] narrow:aspect-[4/3] narrow:rounded-[28px]"
+      >
+        {HERO_SLIDES.map((slide, i) => (
+          <div
+            key={slide.alt}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${count}`}
+            aria-hidden={i !== index}
+            className={cn(
+              "absolute inset-0 transition-opacity duration-[900ms] ease-out",
+              i === index ? "opacity-100" : "opacity-0",
+            )}
+          >
+            <Image
+              src={slide.src}
+              alt={slide.alt}
+              fill
+              sizes="(max-width: 860px) 100vw, 880px"
+              placeholder="blur"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchPriority={i === 0 ? "high" : "auto"}
+              style={{ objectPosition: slide.position }}
+              className={cn(
+                "object-cover motion-safe:transition-transform motion-safe:duration-[7000ms] motion-safe:ease-out",
+                i === index ? "scale-100" : "motion-safe:scale-[1.06]",
+              )}
+            />
+          </div>
+        ))}
+      </div>
+
+      <div className="flex items-center gap-3">
+        <button type="button" className={control} onClick={() => go(-1)} aria-label="Previous photo">
+          <ChevronLeft size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className={control}
+          onClick={() => setChosen(!playing)}
+          aria-label={playing ? "Pause photos" : "Play photos"}
         >
-          Ready to take
-        </text>
-        <text x="560" y="226" fill="#6B707A">SWE4040</text>
-        <text x="560" y="106" fill="#6B707A">SWE4900</text>
-        <text x="580" y="420" textAnchor="middle" fill="#6B707A">SWE3050</text>
-      </g>
-    </svg>
+          {playing ? (
+            <Pause size={17} strokeWidth={0} fill="currentColor" aria-hidden="true" />
+          ) : (
+            <Play size={17} strokeWidth={0} fill="currentColor" aria-hidden="true" className="translate-x-px" />
+          )}
+        </button>
+        <button type="button" className={control} onClick={() => go(1)} aria-label="Next photo">
+          <ChevronRight size={20} strokeWidth={2.25} aria-hidden="true" />
+        </button>
+      </div>
+    </div>
   );
 }
