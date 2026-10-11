@@ -36,6 +36,10 @@ function TermTick({ x = 0, y = 0, payload }: { x?: number; y?: number; payload?:
 }
 
 export function SemesterChart({ data }: { data: SemesterCredits[] }) {
+  // A term tops out near 18 credits, but the "Before CoursePath" bar can hold years of credit.
+  const step = Math.max(...data.map((d) => d.credits), 0) > 24 ? 12 : 6;
+  const top = Math.max(18, Math.ceil(Math.max(...data.map((d) => d.credits), 0) / step) * step);
+  const ticks = Array.from({ length: top / step + 1 }, (_, i) => i * step);
   const label = `Credits earned per semester: ${data
     .map((d) => `${d.term} ${d.credits}${d.inProgress ? " in progress" : ""}`)
     .join(", ")}.`;
@@ -51,8 +55,8 @@ export function SemesterChart({ data }: { data: SemesterCredits[] }) {
           </defs>
           <CartesianGrid vertical={false} stroke="#EEF0F2" />
           <YAxis
-            domain={[0, 18]}
-            ticks={[0, 6, 12, 18]}
+            domain={[0, top]}
+            ticks={ticks}
             axisLine={false}
             tickLine={false}
             width={44}

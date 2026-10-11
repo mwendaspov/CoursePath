@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { Suspense, use, useEffect, useState } from "react";
 import { CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command";
 import type { Module } from "@/lib/types";
+import { formatCode } from "@/lib/utils";
 import type { NavItem } from "./AppHeader";
 import { PageIcon, SearchIcon } from "./icons";
 
@@ -78,8 +79,8 @@ function ModuleResults({ index, onPick }: { index: Promise<Pick<Module, "code" |
   return (
     <CommandGroup heading="Modules">
       {modules.map((m) => (
-        <CommandItem key={m.code} value={`${m.code} ${m.title}`} onSelect={() => onPick(m.code)}>
-          <span className="mono w-[76px] shrink-0 text-[13px] font-semibold">{m.code}</span>
+        <CommandItem key={m.code} value={`${m.code} ${formatCode(m.code)} ${m.title}`} onSelect={() => onPick(m.code)}>
+          <span className="mono w-[76px] shrink-0 text-[13px] font-semibold">{formatCode(m.code)}</span>
           <span className="truncate">{m.title}</span>
         </CommandItem>
       ))}

@@ -1,4 +1,5 @@
 import { Document, Page, StyleSheet, Text, View } from "@react-pdf/renderer";
+import { formatCode } from "@/lib/utils";
 import type { ReportData } from "./Report";
 
 // The exported credit report: same figures as the page, laid out for A4.
@@ -95,7 +96,7 @@ export function CreditReportPdf({ report, student }: { report: ReportData; stude
           {route.map((m) => (
             <View key={m.code} style={s.row}>
               <Text>
-                <Text style={s.mono}>{m.code}</Text> {m.title}
+                <Text style={s.mono}>{formatCode(m.code)}</Text> {m.title}
               </Text>
               <Text style={{ color: m.state === "ready" ? ACCENT : INK2 }}>
                 {m.state === "ready" ? "Ready" : "Locked"}

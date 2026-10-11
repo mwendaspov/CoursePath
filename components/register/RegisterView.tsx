@@ -14,15 +14,17 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ToggleGroup } from "@/components/ui/toggle-group";
 import type { Category, DraftItem, RegistrationWindow, Section, StudentModule, Term } from "@/lib/types";
-import { cn } from "@/lib/utils";
+import { cn, formatCode } from "@/lib/utils";
 
 type Filter = "all" | "ready" | "locked";
 
 const CATEGORY: Record<Category, string> = {
-  core: "Core",
-  math: "Mathematics",
-  gened: "General education",
-  elective: "Elective",
+  major: "Software engineering major",
+  maths: "Mathematics",
+  university_core: "University core",
+  gen_ed_electives: "General education elective",
+  foreign_language: "Foreign language",
+  swe_electives: "Software engineering elective",
 };
 
 const ROW_GRID = "grid grid-cols-[minmax(0,1fr)_80px_132px_116px] items-center gap-4 narrow:grid-cols-[auto_auto_minmax(0,1fr)] narrow:gap-x-3 narrow:gap-y-2.5";
@@ -87,7 +89,7 @@ export function RegisterView({
     .filter((m) => filter === "all" || m.state === filter)
     .filter((m) => {
       const q = query.trim().toLowerCase();
-      return !q || m.code.toLowerCase().includes(q) || m.title.toLowerCase().includes(q);
+      return !q || m.code.toLowerCase().includes(q.replace(/\s+/g, "")) || m.title.toLowerCase().includes(q);
     })
     .sort((a, b) => Number(a.state === "locked") - Number(b.state === "locked") || a.code.localeCompare(b.code));
 
@@ -115,7 +117,7 @@ export function RegisterView({
     async ({ items }) => {
       const result = await confirmRegistrationAction(items);
       if (result.ok) {
-        setSaved(`You're registered for ${joinAnd(items.map((i) => i.code))} in ${registration.term}.`);
+        setSaved(`You're registered for ${joinAnd(items.map((i) => formatCode(i.code)))} in ${registration.term}.`);
         return;
       }
       result.errors.forEach((e) => {
@@ -150,7 +152,7 @@ export function RegisterView({
                 type="search"
                 value={query}
                 onChange={(e) => setQuery(e.target.value)}
-                placeholder="Code or title, e.g. SWE3030"
+                placeholder="Code or title, e.g. SWE 3030"
                 className={cn(inputClass, "pl-[42px]")}
               />
             </div>
@@ -173,7 +175,7 @@ export function RegisterView({
           {rows.map((m) => {
             const isBlocked = blocked === m.code && m.state === "locked";
             const missing = m.prerequisites.map((p) => byCode.get(p)).filter((p): p is StudentModule => !!p && p.state !== "completed");
-            const meta = isBlocked || m.state === "ready" ? `${CATEGORY[m.category]}, Year ${m.year}` : needsText(missing);
+            const meta = isBlocked || m.state === "ready" ? `${CATEGORY[m.category]}, Year ${m.year}` : (m.needs ?? needsText(missing));
             return (
               <li
                 key={m.code}
@@ -204,18 +206,18 @@ export function RegisterView({
                 <span className="justify-self-end">
                   {m.state === "ready" ? (
                     selected.has(m.code) ? (
-                      <Button variant="ghost" size="sm" aria-pressed="true" aria-label={`${m.code} added. Remove it`} onClick={() => toggle(m)}>
+                      <Button variant="ghost" size="sm" aria-pressed="true" aria-label={`${formatCode(m.code)} added. Remove it`} onClick={() => toggle(m)}>
                         <CheckIcon size={16} />
                         Added
                       </Button>
                     ) : (
-                      <Button size="sm" aria-pressed="false" aria-label={`Add ${m.code}`} onClick={() => toggle(m)}>
+                      <Button size="sm" aria-pressed="false" aria-label={`Add ${formatCode(m.code)}`} onClick={() => toggle(m)}>
                         <PlusIcon size={16} />
                         Add
                       </Button>
                     )
                   ) : (
-                    <Button size="sm" aria-disabled="true" aria-label={`Add ${m.code} (locked)`} onClick={() => toggle(m)}>
+                    <Button size="sm" aria-disabled="true" aria-label={`Add ${formatCode(m.code)} (locked)`} onClick={() => toggle(m)}>
                       Add
                     </Button>
                   )}
@@ -224,7 +226,8 @@ export function RegisterView({
                   <p role="alert" className="col-span-full m-0 flex items-start gap-1.5 text-[13px] leading-[1.45] text-danger-ink">
                     <AlertIcon size={16} className="mt-px shrink-0" />
                     <span>
-                      {m.code} needs {joinAnd(missing.map((x) => x.code))} first. {blockedNextStep(m, missing, selected, termOf)}
+                      {m.needs ?? `${formatCode(m.code)} needs ${joinAnd(missing.map((x) => formatCode(x.code)))} first.`}
+                      {missing.length > 0 && ` ${blockedNextStep(m, missing, selected, termOf)}`}
                     </span>
                   </p>
                 )}
@@ -266,7 +269,7 @@ export function RegisterView({
                     <Button
                       variant="icon"
                       size="icon"
-                      aria-label={`Remove ${f.code}`}
+                      aria-label={`Remove ${formatCode(f.code)}`}
                       className="-mt-1.5 -mr-2"
                       onClick={() => {
                         setSaved(null);
@@ -309,7 +312,7 @@ export function RegisterView({
                 type="submit"
                 size="lg"
                 className="w-full"
-                disabled={formState.isSubmitting}
+                disabled={formState.isSubmitting || !registration.open}
                 aria-busy={formState.isSubmitting || undefined}
               >
                 {formState.isSubmitting ? (
@@ -322,7 +325,10 @@ export function RegisterView({
                 )}
               </Button>
               <p role="status" className={cn("m-0 text-center text-[13px] leading-[1.45]", saved ? "font-semibold text-ink" : "text-hint")}>
-                {saved ?? "You can change this until registration closes."}
+                {saved ??
+                  (registration.open
+                    ? "You can change this until registration closes."
+                    : `Registration for ${registration.term} isn't open yet${registration.opens ? `. It opens ${registration.opens}` : ""}.`)}
               </p>
             </div>
           </form>
@@ -353,23 +359,26 @@ export function RegisterView({
 }
 
 function needsText(missing: StudentModule[]) {
-  if (missing.length === 1 && missing[0].state === "enrolled") return `Needs ${missing[0].code}, which you're taking now`;
-  return `Needs ${joinAnd(missing.map((m) => m.code))}`;
+  if (missing.length === 1 && missing[0].state === "enrolled") return `Needs ${formatCode(missing[0].code)}, which you're taking now`;
+  return `Needs ${joinAnd(missing.map((m) => formatCode(m.code)))}`;
 }
 
 /** The plain next step after a blocked attempt. */
 function blockedNextStep(m: StudentModule, missing: StudentModule[], selected: Set<string>, termOf: (c: string) => string | undefined) {
   const when = termOf(m.code) ? ` in ${termOf(m.code)}` : "";
+  const code = formatCode(m.code);
   if (missing.length === 1) {
     const p = missing[0];
-    if (p.state === "ready" && selected.has(p.code)) return `You've added ${p.code} for this semester, so ${m.code} opens${when}.`;
-    if (p.state === "ready") return `Add ${p.code} this semester and ${m.code} opens${when}.`;
-    if (p.state === "enrolled") return `Pass ${p.code} this semester and ${m.code} opens${when}.`;
+    const pc = formatCode(p.code);
+    if (p.state === "ready" && selected.has(p.code)) return `You've added ${pc} for this semester, so ${code} opens${when}.`;
+    if (p.state === "ready") return `Add ${pc} this semester and ${code} opens${when}.`;
+    if (p.state === "enrolled") return `Pass ${pc} this semester and ${code} opens${when}.`;
   }
-  const steps = missing.map((p) =>
-    p.state === "ready" ? (selected.has(p.code) ? `pass ${p.code}` : `add ${p.code}`) : p.state === "enrolled" ? `pass ${p.code} this semester` : `finish ${p.code}`,
-  );
-  return `Once you ${joinAnd(steps)}, ${m.code} opens${when}.`;
+  const steps = missing.map((p) => {
+    const pc = formatCode(p.code);
+    return p.state === "ready" ? (selected.has(p.code) ? `pass ${pc}` : `add ${pc}`) : p.state === "enrolled" ? `pass ${pc} this semester` : `finish ${pc}`;
+  });
+  return `Once you ${joinAnd(steps)}, ${code} opens${when}.`;
 }
 
 function joinAnd(items: string[]) {

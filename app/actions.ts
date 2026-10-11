@@ -1,5 +1,6 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import * as auth from "@/lib/auth";
 import { saveModule, saveRegistration } from "@/lib/data";
@@ -51,7 +52,10 @@ export async function signOutAction() {
 }
 
 export async function confirmRegistrationAction(items: DraftItem[]) {
-  return saveRegistration(items);
+  const result = await saveRegistration(items);
+  // Registered modules leave the "ready" list and show on the map and dashboard.
+  if (result.ok) revalidatePath("/", "layout");
+  return result;
 }
 
 export async function saveModuleAction(values: unknown) {

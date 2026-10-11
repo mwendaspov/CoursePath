@@ -6,7 +6,7 @@ import { MapSkeleton } from "@/components/map/MapSkeleton";
 import { MapToggle } from "@/components/map/MapToggle";
 import { MapView } from "@/components/map/MapView";
 import { getSessionUser } from "@/lib/auth";
-import { getCriticalPath, getPlan, getStudentModules } from "@/lib/data";
+import { getCriticalPath, getMapModules, getPlan } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Prerequisite map | CoursePath" };
 
@@ -29,7 +29,7 @@ export default async function MapPage() {
 }
 
 async function MapContent({ programme }: { programme: string }) {
-  const [modules, criticalPath, plan] = await Promise.all([getStudentModules(), getCriticalPath(), getPlan()]);
+  const [modules, criticalPath, plan] = await Promise.all([getMapModules(), getCriticalPath(), getPlan()]);
   // With nothing chosen, show the first locked module on the critical path: the next gate.
   const defaultSelected = criticalPath.find((c) => modules.find((m) => m.code === c)?.state === "locked") ?? null;
   return <MapView modules={modules} criticalPath={criticalPath} plan={plan} programme={programme} defaultSelected={defaultSelected} />;

@@ -17,7 +17,7 @@ import { findLoops } from "@/lib/graph";
 import { moduleSchema, type ModuleValues } from "@/lib/schemas";
 import type { Module } from "@/lib/types";
 import { setParam } from "@/lib/url";
-import { cn } from "@/lib/utils";
+import { cn, formatCode } from "@/lib/utils";
 
 const PAGE_SIZE = 10;
 const YEARS = [1, 2, 3, 4].map((y) => ({ value: String(y), label: `Year ${y}` }));
@@ -120,7 +120,7 @@ export function AdminModules({ modules }: { modules: Module[] }) {
     return [...catalogue]
       .sort(byYearThenCode)
       .filter((m) => year === "all" || String(m.year) === year)
-      .filter((m) => !q || m.code.toLowerCase().includes(q) || m.title.toLowerCase().includes(q));
+      .filter((m) => !q || m.code.toLowerCase().includes(q.replace(/\s+/g, "")) || m.title.toLowerCase().includes(q));
   }, [catalogue, query, year]);
   const pages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE));
   const current = Math.min(page, pages - 1);
@@ -215,7 +215,7 @@ export function AdminModules({ modules }: { modules: Module[] }) {
                     <Button
                       variant="icon"
                       size="icon"
-                      aria-label={isEditing ? `Editing ${m.code}` : `Edit ${m.code}`}
+                      aria-label={isEditing ? `Editing ${formatCode(m.code)}` : `Edit ${formatCode(m.code)}`}
                       aria-pressed={isEditing}
                       className={cn(isEditing && "text-accent")}
                       onClick={() => setParam("edit", m.code)}
@@ -276,7 +276,7 @@ export function AdminModules({ modules }: { modules: Module[] }) {
 }
 
 function PrereqChip({ code }: { code: string }) {
-  return <span className="mono inline-flex h-6 items-center rounded-full bg-chip px-2 text-[12px] font-semibold text-ink">{code}</span>;
+  return <span className="mono inline-flex h-6 items-center rounded-full bg-chip px-2 text-[12px] font-semibold whitespace-nowrap text-ink">{formatCode(code)}</span>;
 }
 
 /* -------------------------------------------------------------- edit panel */
@@ -324,7 +324,7 @@ function EditPanel({
   const options = catalogue
     .filter((x) => x.code !== code && !prerequisites.includes(x.code))
     .sort(byYearThenCode)
-    .map((x) => ({ value: x.code, label: `${x.code}  ${x.title}` }));
+    .map((x) => ({ value: x.code, label: `${formatCode(x.code)}  ${x.title}` }));
 
   const setPrereqs = (next: string[]) => {
     setSaved(false);
@@ -341,7 +341,7 @@ function EditPanel({
       credits: Number(values.credits),
       year: Number(values.year) as Module["year"],
       prerequisites: values.prerequisites,
-      category: m?.category ?? "core",
+      category: m?.category ?? "major",
       offered: m?.offered ?? "Fall and Spring",
     });
   });
@@ -354,14 +354,14 @@ function EditPanel({
     <Card as="aside" aria-labelledby="ed-h" className="col-span-4 flex flex-col gap-[18px] p-6 narrow:col-span-1 narrow:p-5">
       <div className="flex items-center justify-between">
         <h2 id="ed-h" className="m-0 text-[17px] font-semibold">
-          {isNew ? "Add a module" : <>Edit <span className="mono">{m.code}</span></>}
+          {isNew ? "Add a module" : <>Edit <span className="mono">{formatCode(m.code)}</span></>}
         </h2>
         <Button variant="icon" size="icon" aria-label="Close editor" onClick={onClose}>
           <CloseIcon size={16} />
         </Button>
       </div>
 
-      <form noValidate aria-label={isNew ? "Add a module" : `Edit ${m.code}`} onSubmit={submit} className="flex flex-col gap-4">
+      <form noValidate aria-label={isNew ? "Add a module" : `Edit ${formatCode(m.code)}`} onSubmit={submit} className="flex flex-col gap-4">
         <ErrorSummary items={summary} />
         <Field>
           <Label htmlFor={ids.code}>Module code</Label>
@@ -447,11 +447,11 @@ function EditPanel({
                       bad ? "bg-[#FDECE8] text-danger-ink shadow-[inset_0_0_0_1.5px_var(--danger)]" : "bg-chip text-ink",
                     )}
                   >
-                    {p}
+                    {formatCode(p)}
                     <Button
                       variant="icon"
                       size="icon-sm"
-                      aria-label={`Remove ${p}${bad ? " (creates a loop)" : ""}`}
+                      aria-label={`Remove ${formatCode(p)}${bad ? " (creates a loop)" : ""}`}
                       className={cn(bad && "text-danger-ink")}
                       onClick={() => setPrereqs(prerequisites.filter((x) => x !== p))}
                     >
@@ -532,15 +532,16 @@ function LoopWarning({ code, chain }: { code: string; chain: string[] }) {
             <g key={c}>
               <circle cx={xs[i]} cy="24" r="8" fill="#FFFFFF" stroke={last ? "#C2361C" : "#15171C"} strokeWidth="3" />
               <text x={xs[i]} y="8" textAnchor="middle" fontFamily="var(--font-mono), monospace" fontSize="11" fontWeight="600" fill={last ? "#A82E17" : "#15171C"}>
-                {c}
+                {formatCode(c)}
               </text>
             </g>
           );
         })}
       </svg>
       <p id="loop-msg" className="m-0 text-[14px] leading-[1.5] text-danger-ink">
-        {prereq} already depends on {code}
-        {middle.length ? ` through ${middle.join(" and ")}` : ""}, so {code} can&apos;t depend on {prereq}. Remove {prereq} to save.
+        {formatCode(prereq)} already depends on {formatCode(code)}
+        {middle.length ? ` through ${middle.map(formatCode).join(" and ")}` : ""}, so {formatCode(code)} can&apos;t depend on {formatCode(prereq)}.
+        Remove {formatCode(prereq)} to save.
       </p>
     </div>
   );
