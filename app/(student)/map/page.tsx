@@ -5,13 +5,13 @@ import { PageHeader } from "@/components/app/ui";
 import { MapSkeleton } from "@/components/map/MapSkeleton";
 import { MapToggle } from "@/components/map/MapToggle";
 import { MapView } from "@/components/map/MapView";
-import { getSessionUser } from "@/lib/auth";
+import { requireStudent } from "@/lib/auth";
 import { getCriticalPath, getMapModules, getPlan } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Prerequisite map | CoursePath" };
 
 export default async function MapPage() {
-  const user = (await getSessionUser())!;
+  const user = await requireStudent();
   const programme = user.programme ?? "Your programme";
   return (
     <main className="mx-auto flex max-w-[1360px] flex-col gap-7 px-10 pt-10 pb-14 narrow:gap-5 narrow:px-4 narrow:pt-6">

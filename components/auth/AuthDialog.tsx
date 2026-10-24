@@ -6,7 +6,7 @@ import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useForm, type FieldErrors } from "react-hook-form";
 import { googleAction, signInAction, signUpAction } from "@/app/actions";
 import { ErrorSummary, shake } from "@/components/app/form";
-import { GoogleG, LogoMark } from "@/components/app/icons";
+import { AlertIcon, GoogleG, LogoMark } from "@/components/app/icons";
 import { Field, FieldError, inputClass, Label, PendingDots } from "@/components/app/ui";
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
 import { signInSchema, signUpSchema, type SignInValues, type SignUpValues } from "@/lib/schemas";
@@ -19,11 +19,13 @@ const CLOSE_MS = 150;
 /**
  * Sign-in and create-account pop-up. `intercepted` is true when it opened
  * from a link (the @modal slot); closing then goes back to the page
- * underneath. A direct visit closes to `/` instead.
+ * underneath. A direct visit closes to `/` instead. `notice` is a message to
+ * show on opening, such as why Google sign-in was refused.
  */
-export function AuthDialog({ initialMode, intercepted = false }: { initialMode: Mode; intercepted?: boolean }) {
+export function AuthDialog({ initialMode, intercepted = false, notice: initialNotice }: { initialMode: Mode; intercepted?: boolean; notice?: string }) {
   const router = useRouter();
   const [mode, setMode] = useState<Mode>(initialMode);
+  const [notice, setNotice] = useState(initialNotice);
   const [open, setOpen] = useState(true);
   // Whatever had focus before the pop-up opened (the link that opened it).
   const [opener] = useState(() => (typeof document === "undefined" ? null : (document.activeElement as HTMLElement | null)));
@@ -43,6 +45,7 @@ export function AuthDialog({ initialMode, intercepted = false }: { initialMode: 
   // rewrites the URL, so Back still closes the pop-up and refresh reopens it.
   function switchTo(next: Mode) {
     switched.current = true;
+    setNotice(undefined);
     setMode(next);
     window.history.replaceState(null, "", `/${next}${window.location.search}`);
   }
@@ -72,11 +75,18 @@ export function AuthDialog({ initialMode, intercepted = false }: { initialMode: 
           <DialogDescription id="auth-sub">
             {signIn
               ? "Pick up your route where you left it."
-              : "Create your account first. You'll add your programme and year on the next step."}
+              : "Create your account first. You'll add your student ID and programme on the next step."}
           </DialogDescription>
         </div>
 
-        <GoogleButton ref={firstAction} intent={mode} onDone={go} next={nextParam} />
+        {notice && (
+          <p role="alert" className="m-0 flex items-start gap-2 rounded-[14px] border-[1.5px] border-danger-line bg-danger-fill px-[18px] py-4 text-[14px] leading-[1.5] text-danger-ink">
+            <AlertIcon size={18} className="mt-0.5 shrink-0" />
+            {notice}
+          </p>
+        )}
+
+        <GoogleButton ref={firstAction} intent={mode} onRefused={setNotice} next={nextParam} />
         <div
           role="separator"
           className="flex items-center gap-3.5 text-[13px] text-hint before:h-px before:flex-auto before:bg-edge after:h-px after:flex-auto after:bg-edge"
@@ -111,12 +121,12 @@ export function AuthDialog({ initialMode, intercepted = false }: { initialMode: 
 function GoogleButton({
   ref,
   intent,
-  onDone,
+  onRefused,
   next,
 }: {
   ref: React.Ref<HTMLButtonElement>;
   intent: Mode;
-  onDone: (href: string) => void;
+  onRefused: (message: string) => void;
   next: () => string | undefined;
 }) {
   const [pending, setPending] = useState(false);
@@ -128,8 +138,11 @@ function GoogleButton({
       aria-busy={pending || undefined}
       onClick={async () => {
         setPending(true);
-        const { redirectTo } = await googleAction(intent, next());
-        onDone(redirectTo);
+        const result = await googleAction(next());
+        // Google's page is on another site, so this is a full navigation.
+        if (result.ok) return window.location.assign(result.url);
+        setPending(false);
+        onRefused(result.message);
       }}
       className="press inline-flex h-12 w-full cursor-pointer items-center justify-center gap-2.5 rounded-full border-0 bg-white px-3 font-google text-[14px] leading-5 font-medium text-[#1F1F1F] shadow-[inset_0_0_0_1px_#747775] [transition:background-color_200ms_ease,transform_160ms_var(--ease)] hover-fine:bg-[#F6F7F7] disabled:cursor-progress"
     >
@@ -218,6 +231,7 @@ function SignUpForm({ onDone }: { onDone: (href: string) => void }) {
   const {
     register,
     handleSubmit,
+    setError,
     formState: { errors },
   } = useForm<SignUpValues>({
     resolver: zodResolver(signUpSchema),
@@ -230,15 +244,16 @@ function SignUpForm({ onDone }: { onDone: (href: string) => void }) {
     async (values) => {
       setPending(true);
       const result = await signUpAction(values);
-      if (result.ok) onDone(result.redirectTo);
-      else setPending(false);
+      if (result.ok) return onDone(result.redirectTo);
+      setPending(false);
+      if (result.message) setError("email", { type: "server", message: result.message }, { shouldFocus: true });
     },
     (errs) => shake(Object.keys(errs).map((k) => ids[k as keyof typeof ids])),
   );
 
   return (
     <form noValidate aria-label="Create account with email" onSubmit={submit} className="flex flex-col gap-4">
-      <ErrorSummary items={summaryFrom(errors, ids)} />
+      <ErrorSummary items={summaryFrom(errors, ids, ["server"])} />
       <TextField id={ids.name} label="Full name" autoComplete="name" readOnly={pending} error={errors.name?.message} {...register("name")} />
       <TextField
         id={ids.email}

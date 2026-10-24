@@ -1,33 +1,39 @@
-import { cookies } from "next/headers";
-import { SAMPLE_ADMIN, SAMPLE_PASSWORD, SAMPLE_STUDENT } from "./sample-data";
+import "server-only";
+import { APIError } from "better-auth/api";
+import { eq } from "drizzle-orm";
+import { headers } from "next/headers";
+import { redirect } from "next/navigation";
+import { cache } from "react";
+import { auth, googleEnabled } from "./better-auth";
+import { db } from "./db";
+import * as s from "./db/schema";
 import type { SessionUser } from "./types";
 
-// Sample-mode sign-in. A cookie holds the signed-in user so the screens can be
-// clicked through end to end. Better Auth (email/password plus the Google
-// provider) replaces this file; the function signatures stay the same.
-// The cookie is unsigned and must never ship as real authentication.
+// The sign-in API the pages and actions call, backed by Better Auth
+// (lib/better-auth.ts). Sessions live in Postgres; the cookie only holds a token.
 
-export const SESSION_COOKIE = "cp_sample_session";
-
-const SAMPLE_ACCOUNTS = [SAMPLE_STUDENT, SAMPLE_ADMIN];
-
-export async function getSessionUser(): Promise<SessionUser | null> {
-  const raw = (await cookies()).get(SESSION_COOKIE)?.value;
-  if (!raw) return null;
-  try {
-    return JSON.parse(Buffer.from(raw, "base64url").toString("utf8")) as SessionUser;
-  } catch {
-    return null;
-  }
+/** The user's student number and programme, or nulls before /welcome. */
+async function toSessionUser(user: { id: string; name: string; email: string; role?: string | null }): Promise<SessionUser> {
+  const [profile] = await db
+    .select({ number: s.students.studentNumber, programme: s.programmes.name })
+    .from(s.students)
+    .innerJoin(s.programmes, eq(s.programmes.id, s.students.programmeId))
+    .where(eq(s.students.userId, user.id));
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+    role: user.role === "admin" ? "admin" : "student",
+    studentId: profile?.number ?? null,
+    programme: profile?.programme ?? null,
+  };
 }
 
-async function setSessionUser(user: SessionUser) {
-  (await cookies()).set(SESSION_COOKIE, Buffer.from(JSON.stringify(user)).toString("base64url"), {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-  });
-}
+/** The signed-in user, read once per request. */
+export const getSessionUser = cache(async (): Promise<SessionUser | null> => {
+  const session = await auth.api.getSession({ headers: await headers() });
+  return session ? toSessionUser(session.user) : null;
+});
 
 /** Admins go to the catalogue, students without a profile to /welcome, everyone else to the dashboard. */
 export function homeFor(user: SessionUser): string {
@@ -36,43 +42,86 @@ export function homeFor(user: SessionUser): string {
   return "/dashboard";
 }
 
-export async function signInWithPassword(email: string, password: string): Promise<SessionUser | null> {
-  const user = SAMPLE_ACCOUNTS.find((u) => u.email === email.trim().toLowerCase());
-  if (!user || password !== SAMPLE_PASSWORD) return null;
-  await setSessionUser(user);
-  return user;
-}
+// Layouts and pages render at the same time, so each page calls one of these
+// before it starts loading anything; a layout's redirect alone would leave the
+// page's loads running for someone who can't see them.
 
-/** Stand-in for the Google provider: signs in as the sample student. */
-export async function signInWithGoogle(intent: "sign-in" | "sign-up"): Promise<SessionUser> {
-  const user: SessionUser =
-    intent === "sign-up" ? { ...SAMPLE_STUDENT, studentId: null, programme: null, year: null } : SAMPLE_STUDENT;
-  await setSessionUser(user);
-  return user;
-}
-
-export async function signUp(input: { name: string; email: string; password: string }): Promise<SessionUser> {
-  const user: SessionUser = {
-    name: input.name.trim(),
-    email: input.email.trim().toLowerCase(),
-    role: "student",
-    studentId: null,
-    programme: null,
-    year: null,
-  };
-  await setSessionUser(user);
-  return user;
-}
-
-/** Marks the session's profile complete once /welcome has saved the student. Class level replaces year of study. */
-export async function completeProfile(input: { studentId: string; programme: string }) {
+/** The signed-in student with a finished profile. Anyone else is sent where they belong. */
+export async function requireStudent(): Promise<SessionUser> {
   const user = await getSessionUser();
-  if (!user) return null;
-  const next = { ...user, studentId: input.studentId.trim(), programme: input.programme, year: null };
-  await setSessionUser(next);
-  return next;
+  if (!user) redirect("/sign-in");
+  if (homeFor(user) !== "/dashboard") redirect(homeFor(user));
+  return user;
+}
+
+/** The signed-in admin. Anyone else is sent where they belong. */
+export async function requireAdmin(): Promise<SessionUser> {
+  const user = await getSessionUser();
+  if (!user) redirect("/sign-in?next=/admin/modules");
+  if (user.role !== "admin") redirect(homeFor(user));
+  return user;
+}
+
+/** Only same-site paths, so `?next=` can't send people elsewhere. */
+function safeNext(next: string | null | undefined) {
+  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+}
+
+/** Where to go after signing in. A half-finished profile always goes to /welcome first. */
+export function landingFor(user: SessionUser, next?: string | null) {
+  const home = homeFor(user);
+  return home === "/welcome" ? home : (safeNext(next) ?? home);
+}
+
+export async function signInWithPassword(email: string, password: string): Promise<SessionUser | null> {
+  try {
+    const { user } = await auth.api.signInEmail({ body: { email: email.trim().toLowerCase(), password }, headers: await headers() });
+    return toSessionUser(user);
+  } catch (err) {
+    if (err instanceof APIError) return null; // wrong password, unknown email or a banned account
+    throw err;
+  }
+}
+
+/**
+ * Starts Google sign-in and returns Google's URL to send the browser to. Google
+ * comes back to /sign-in, which sends the user on as landingFor() says; a refused
+ * sign-in comes back as /sign-in?error=…. Null when Google isn't set up.
+ */
+export async function signInWithGoogle(next?: string): Promise<string | null> {
+  if (!googleEnabled) return null;
+  const back = safeNext(next);
+  const result = await auth.api.signInSocial({
+    body: {
+      provider: "google",
+      callbackURL: back ? `/sign-in?next=${encodeURIComponent(back)}` : "/sign-in",
+      errorCallbackURL: "/sign-in",
+    },
+    headers: await headers(),
+  });
+  return result.url ?? null;
+}
+
+/** Creates the account and signs it in. Returns the reason when it's refused. */
+export async function signUp(input: { name: string; email: string; password: string }): Promise<{ ok: true } | { ok: false; message: string }> {
+  try {
+    await auth.api.signUpEmail({
+      body: { name: input.name.trim(), email: input.email.trim().toLowerCase(), password: input.password },
+      headers: await headers(),
+    });
+    return { ok: true };
+  } catch (err) {
+    if (!(err instanceof APIError)) throw err;
+    const code = String(err.body?.code ?? "");
+    return {
+      ok: false,
+      message: code.startsWith("USER_ALREADY_EXISTS")
+        ? "An account with this email already exists. Sign in instead."
+        : (err.body?.message ?? "We couldn't create your account. Try again."),
+    };
+  }
 }
 
 export async function signOut() {
-  (await cookies()).delete(SESSION_COOKIE);
+  await auth.api.signOut({ headers: await headers() });
 }

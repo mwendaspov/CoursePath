@@ -4,7 +4,7 @@ import { DashboardContent, DashboardSub, loadDashboard } from "@/components/dash
 import { DashboardSkeleton } from "@/components/dashboard/DashboardSkeleton";
 import { LoadStatus } from "@/components/app/LoadStatus";
 import { Skeleton } from "@/components/ui/skeleton";
-import { getSessionUser } from "@/lib/auth";
+import { requireStudent } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Dashboard | CoursePath" };
 
@@ -16,7 +16,7 @@ function greeting() {
 }
 
 export default async function DashboardPage() {
-  const user = (await getSessionUser())!;
+  const user = await requireStudent();
   const data = loadDashboard();
   return (
     <main className="mx-auto flex max-w-[1360px] flex-col gap-6 px-10 pt-10 pb-14 narrow:px-4 narrow:pt-6">

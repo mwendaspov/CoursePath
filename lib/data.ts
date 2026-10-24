@@ -4,7 +4,7 @@ import { cache } from "react";
 import { db } from "./db";
 import * as q from "./db/queries";
 import * as s from "./db/schema";
-import { getSessionUser } from "./auth";
+import { requireStudent } from "./auth";
 import { criticalPath, dependents, findLoops } from "./graph";
 import type {
   AdminSection,
@@ -36,25 +36,10 @@ const TIME_ZONE = "Africa/Nairobi";
 /* ---------------------------------------------------------- who and when */
 
 /**
- * The signed-in student: the session's email matched to a student profile, so a
- * student who finished /welcome sees their own map. Until Meeting 4 wires Better
- * Auth, a session without a profile falls back to the dev-only DEV_STUDENT_ID from
- * .env (see scripts/dev-student.ts). Remove the fallback in Meeting 4.
+ * The signed-in student's user ID, which keys their rows in `students`. Signed-out
+ * visitors go to sign-in, and a student who hasn't finished /welcome goes there.
  */
-const currentStudentId = cache(async () => {
-  const session = await getSessionUser();
-  if (session) {
-    const [row] = await db
-      .select({ id: s.students.userId })
-      .from(s.students)
-      .innerJoin(s.user, eq(s.user.id, s.students.userId))
-      .where(eq(s.user.email, session.email.toLowerCase()));
-    if (row) return row.id;
-  }
-  const id = process.env.DEV_STUDENT_ID;
-  if (!id) throw new Error("DEV_STUDENT_ID isn't set. Run `npm run db:dev-student` and put the ID it prints in .env.");
-  return id;
-});
+const currentStudentId = cache(async () => (await requireStudent()).id);
 
 /** Today in Nairobi as YYYY-MM-DD, the same shape Postgres dates come back in. */
 function today() {
@@ -114,7 +99,7 @@ const studentProgramme = cache(async (studentId: string) => {
     .from(s.students)
     .innerJoin(s.programmes, eq(s.programmes.id, s.students.programmeId))
     .where(eq(s.students.userId, studentId));
-  if (!row) throw new Error(`No student profile for DEV_STUDENT_ID ${studentId}.`);
+  if (!row) throw new Error(`No student profile for user ${studentId}.`);
   return row;
 });
 
@@ -891,25 +876,21 @@ export async function getOnboardingOptions(): Promise<OnboardingOptions> {
 
 /**
  * Finishes /welcome: the student's profile, the modules they've already passed and
- * their placement exams, in one transaction. Until Meeting 4 wires Better Auth, the
- * auth user row is created here from the sample session's name and email.
+ * their placement exams, in one transaction. `userId` is the signed-in Better Auth user.
  */
 export async function createStudentProfile(input: {
-  name: string;
-  email: string;
+  userId: string;
   studentNumber: string;
   programme: string;
   completed: { code: string; grade: string }[];
   placements: { subject: string; method: "exam" | "remedial_course" }[];
 }): Promise<{ ok: true; programme: string } | Refusal> {
-  const email = input.email.trim().toLowerCase();
+  const user = { id: input.userId };
   try {
     return await db.transaction(async (tx) => {
       const [programme] = await tx.select({ id: s.programmes.id, name: s.programmes.name }).from(s.programmes).where(eq(s.programmes.code, input.programme));
       if (!programme) return refused("programme", "Choose your programme.");
 
-      const [found] = await tx.select({ id: s.user.id }).from(s.user).where(eq(s.user.email, email));
-      const [user] = found ? [found] : await tx.insert(s.user).values({ name: input.name, email, role: "student" }).returning({ id: s.user.id });
       await tx.insert(s.students).values({ userId: user.id, studentNumber: input.studentNumber, programmeId: programme.id });
 
       if (input.completed.length) {
@@ -938,7 +919,7 @@ export async function createStudentProfile(input: {
       case "students_number_format":
         return refused("studentId", "Your student ID has 6 digits.");
       case "students_pkey":
-        return refused(null, "This account already has a student profile. Sign out and sign in again to see it.");
+        return refused(null, "This account already has a student profile. Reload the page to see your dashboard.");
     }
     const message = triggerMessage(err);
     if (message) return refused(null, message);

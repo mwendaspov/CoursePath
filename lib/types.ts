@@ -44,12 +44,14 @@ export interface ClassMeeting {
 export type Role = "student" | "admin";
 
 export interface SessionUser {
+  /** The Better Auth user ID, which is also the student's key in `students`. */
+  id: string;
   name: string;
   email: string;
   role: Role;
+  /** The 6-digit student number, set by /welcome. */
   studentId: string | null;
   programme: string | null;
-  year: number | null;
 }
 
 export interface Term {

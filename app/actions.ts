@@ -7,54 +7,45 @@ import { createStudentProfile, deleteSection, deleteTerm, saveModule, saveRegist
 import { moduleSchema, profileSchema, sectionSchema, signInSchema, signUpSchema, termSchema } from "@/lib/schemas";
 import type { AdminTerm, DraftItem } from "@/lib/types";
 
-/** Only same-site paths, so `?next=` can't send people elsewhere. */
-function safeNext(next: string | undefined) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
-}
-
-function landingFor(user: Awaited<ReturnType<typeof auth.signUp>>, next?: string) {
-  const home = auth.homeFor(user);
-  // A half-finished profile always goes to /welcome first.
-  return home === "/welcome" ? home : (safeNext(next) ?? home);
-}
-
 export async function signInAction(values: unknown, next?: string) {
   const parsed = signInSchema.safeParse(values);
   if (!parsed.success) return { ok: false as const };
   const user = await auth.signInWithPassword(parsed.data.email, parsed.data.password);
   if (!user) return { ok: false as const };
-  return { ok: true as const, redirectTo: landingFor(user, next) };
+  return { ok: true as const, redirectTo: auth.landingFor(user, next) };
 }
 
-export async function googleAction(intent: "sign-in" | "sign-up", next?: string) {
-  const user = await auth.signInWithGoogle(intent);
-  return { redirectTo: landingFor(user, next) };
+/** Google's sign-in URL for the browser to go to, or a message when Google isn't set up. */
+export async function googleAction(next?: string) {
+  const url = await auth.signInWithGoogle(next);
+  if (!url) return { ok: false as const, message: "Google sign-in isn't set up yet. Use your USIU email and a password instead." };
+  return { ok: true as const, url };
 }
 
 export async function signUpAction(values: unknown) {
   const parsed = signUpSchema.safeParse(values);
-  if (!parsed.success) return { ok: false as const };
-  await auth.signUp(parsed.data);
+  if (!parsed.success) return { ok: false as const, message: null };
+  const result = await auth.signUp(parsed.data);
+  if (!result.ok) return { ok: false as const, message: result.message };
   return { ok: true as const, redirectTo: "/welcome" };
 }
 
-/** /welcome: saves the student, their completed modules and placements, then marks the session's profile complete. */
+/** /welcome: saves the student, their completed modules and their placements. */
 export async function completeProfileAction(values: unknown) {
   const parsed = profileSchema.safeParse(values);
   if (!parsed.success) return { ok: false as const, field: null, message: "Check the highlighted fields and try again." };
   const user = await auth.getSessionUser();
   if (!user) redirect("/sign-in?next=/welcome");
+  if (user.role !== "student") redirect(auth.homeFor(user));
   const v = parsed.data;
   const result = await createStudentProfile({
-    name: user.name,
-    email: user.email,
+    userId: user.id,
     studentNumber: v.studentId,
     programme: v.programme,
     completed: v.completed.filter((c) => c.ticked).map(({ code, grade }) => ({ code, grade })),
     placements: Object.entries(v.placements).flatMap(([subject, method]) => (method ? [{ subject, method }] : [])),
   });
   if (!result.ok) return result;
-  await auth.completeProfile({ studentId: v.studentId, programme: result.programme });
   revalidatePath("/", "layout");
   return { ok: true as const, redirectTo: "/dashboard" };
 }
@@ -71,15 +62,10 @@ export async function confirmRegistrationAction(items: DraftItem[]) {
   return result;
 }
 
-async function requireAdmin() {
-  const user = await auth.getSessionUser();
-  if (user?.role !== "admin") redirect("/sign-in?next=/admin/modules");
-}
-
 const badForm = { ok: false as const, field: null, message: "Check the highlighted fields and try again." };
 
 export async function saveTermAction(values: unknown, id: number | null) {
-  await requireAdmin();
+  await auth.requireAdmin();
   const parsed = termSchema.safeParse(values);
   if (!parsed.success) return badForm;
   const v = parsed.data;
@@ -90,14 +76,14 @@ export async function saveTermAction(values: unknown, id: number | null) {
 }
 
 export async function deleteTermAction(id: number) {
-  await requireAdmin();
+  await auth.requireAdmin();
   const result = await deleteTerm(id);
   if (result.ok) revalidatePath("/", "layout");
   return result;
 }
 
 export async function saveSectionAction(values: unknown, id: number | null) {
-  await requireAdmin();
+  await auth.requireAdmin();
   const parsed = sectionSchema.safeParse(values);
   if (!parsed.success) return badForm;
   const v = parsed.data;
@@ -115,13 +101,14 @@ export async function saveSectionAction(values: unknown, id: number | null) {
 }
 
 export async function deleteSectionAction(id: number) {
-  await requireAdmin();
+  await auth.requireAdmin();
   const result = await deleteSection(id);
   if (result.ok) revalidatePath("/", "layout");
   return result;
 }
 
 export async function saveModuleAction(values: unknown) {
+  await auth.requireAdmin();
   const parsed = moduleSchema.safeParse(values);
   if (!parsed.success) return { ok: false as const, loops: [] };
   const v = parsed.data;
