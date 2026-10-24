@@ -125,3 +125,33 @@ export async function signUp(input: { name: string; email: string; password: str
 export async function signOut() {
   await auth.api.signOut({ headers: await headers() });
 }
+
+/**
+ * Emails a reset link when the address has an account. Says nothing either way,
+ * so the form can't be used to find out who has an account.
+ */
+export async function requestPasswordReset(email: string) {
+  try {
+    await auth.api.requestPasswordReset({ body: { email: email.trim().toLowerCase(), redirectTo: "/reset-password" }, headers: await headers() });
+  } catch (err) {
+    if (!(err instanceof APIError)) throw err;
+  }
+}
+
+/** Sets the new password from the emailed link. Every other session for the account ends. */
+export async function resetPassword(token: string, newPassword: string): Promise<{ ok: true } | { ok: false; expired: boolean }> {
+  try {
+    await auth.api.resetPassword({ body: { token, newPassword }, headers: await headers() });
+    return { ok: true };
+  } catch (err) {
+    if (!(err instanceof APIError)) throw err;
+    return { ok: false, expired: String(err.body?.code ?? "").includes("TOKEN") };
+  }
+}
+
+/** Admin: gives a student a temporary password and signs them out everywhere. */
+export async function setTemporaryPassword(userId: string, password: string) {
+  const h = await headers();
+  await auth.api.setUserPassword({ body: { userId, newPassword: password }, headers: h });
+  await auth.api.revokeUserSessions({ body: { userId }, headers: h });
+}

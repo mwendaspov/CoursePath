@@ -20,6 +20,17 @@ export const signUpSchema = z.object({
   password: z.string().min(8, "Use at least 8 characters."),
 });
 
+export const forgotPasswordSchema = z.object({
+  email: z.string().trim().min(1, "Enter your email.").pipe(z.email("Enter your email.")),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    password: z.string().min(8, "Use at least 8 characters."),
+    confirm: z.string().min(1, "Type the new password again."),
+  })
+  .refine((v) => v.password === v.confirm, { path: ["confirm"], message: "The two passwords don't match." });
+
 export const profileSchema = z.object({
   studentId: z
     .string()
@@ -82,8 +93,18 @@ export const moduleSchema = z.object({
   prerequisites: z.array(z.string()),
 });
 
+export const prerequisiteSchema = z.object({
+  module: z.string().min(1, "Choose the module."),
+  needs: z.string().min(1, "Choose the module it needs."),
+  /** Empty means any pass. */
+  minGrade: z.string(),
+});
+
 export type SignInValues = z.infer<typeof signInSchema>;
 export type SignUpValues = z.infer<typeof signUpSchema>;
+export type ForgotPasswordValues = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordValues = z.infer<typeof resetPasswordSchema>;
+export type PrerequisiteValues = z.infer<typeof prerequisiteSchema>;
 export type ProfileValues = z.infer<typeof profileSchema>;
 export type ModuleValues = z.infer<typeof moduleSchema>;
 export type TermValues = z.infer<typeof termSchema>;

@@ -9,6 +9,7 @@ import { admin } from "better-auth/plugins";
 import { nextCookies } from "better-auth/next-js";
 import { db } from "./db";
 import * as schema from "./db/schema";
+import { resetPasswordEmail, sendEmail } from "./email";
 
 /** Only USIU accounts can sign up, by email or through Google. */
 export const USIU_DOMAIN = "usiu.ac.ke";
@@ -23,7 +24,16 @@ export const googleEnabled = "google" in google;
 
 export const auth = betterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema }),
-  emailAndPassword: { enabled: true, minPasswordLength: 8 },
+  emailAndPassword: {
+    enabled: true,
+    minPasswordLength: 8,
+    // The link in the email opens /reset-password; it works once, for an hour.
+    resetPasswordTokenExpiresIn: 60 * 60,
+    revokeSessionsOnPasswordReset: true,
+    sendResetPassword: async ({ user, url }) => {
+      await sendEmail(resetPasswordEmail(user, url));
+    },
+  },
   socialProviders: google,
   user: {
     validateUserInfo: ({ user }) => {

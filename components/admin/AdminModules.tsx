@@ -509,7 +509,7 @@ function EditPanel({
 }
 
 /** "This would create a loop": a small chain diagram and a plain explanation. */
-function LoopWarning({ code, chain }: { code: string; chain: string[] }) {
+export function LoopWarning({ code, chain, fix }: { code: string; chain: string[]; fix?: string }) {
   const prereq = chain.at(-1)!;
   const middle = chain.slice(1, -1);
   const xs = chain.map((_, i) => (chain.length === 1 ? 160 : 40 + (i * 240) / (chain.length - 1)));
@@ -541,7 +541,8 @@ function LoopWarning({ code, chain }: { code: string; chain: string[] }) {
       <p id="loop-msg" className="m-0 text-[14px] leading-[1.5] text-danger-ink">
         {formatCode(prereq)} already depends on {formatCode(code)}
         {middle.length ? ` through ${middle.map(formatCode).join(" and ")}` : ""}, so {formatCode(code)} can&apos;t depend on {formatCode(prereq)}.
-        Remove {formatCode(prereq)} to save.
+        {" "}
+        {fix ?? `Remove ${formatCode(prereq)} to save.`}
       </p>
     </div>
   );

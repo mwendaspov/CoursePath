@@ -7,11 +7,15 @@ import * as s from "./db/schema";
 import { requireStudent } from "./auth";
 import { criticalPath, dependents, findLoops } from "./graph";
 import type {
+  AdminPrerequisite,
   AdminSection,
+  AdminStudent,
+  AdminStudentDetail,
   AdminTerm,
   Category,
   ClassMeeting,
   CreditSummary,
+  DepartmentReport,
   DraftItem,
   Module,
   ModuleState,
@@ -925,6 +929,178 @@ export async function createStudentProfile(input: {
     if (message) return refused(null, message);
     throw err;
   }
+}
+
+/* ------------------------------------------------------- prerequisites */
+
+export async function listPrerequisites(): Promise<AdminPrerequisite[]> {
+  const rows = await db.execute<AdminPrerequisite & Record<string, unknown>>(sql`
+    SELECT m.code AS module, m.title AS "moduleTitle", r.code AS needs, r.title AS "needsTitle", p.min_grade AS "minGrade"
+    FROM prerequisites p
+    JOIN modules m ON m.id = p.module_id
+    JOIN modules r ON r.id = p.prerequisite_module_id
+    ORDER BY m.code, r.code`);
+  return [...rows];
+}
+
+/** Passing grade codes from best to worst, for the minimum-grade select. */
+export async function listGrades(): Promise<string[]> {
+  const rows = await db.select({ code: s.grades.code }).from(s.grades).where(eq(s.grades.isPass, true)).orderBy(asc(s.grades.rank));
+  return rows.map((r) => r.code);
+}
+
+export type PrerequisiteRefusal = Refusal & { loops?: { prerequisite: string; chain: string[] }[] };
+
+/**
+ * Adds a prerequisite link or changes its minimum grade. A new link goes through
+ * addPrerequisite, which runs the loop check (and the database trigger backs it up).
+ */
+export async function savePrerequisite(input: {
+  module: string;
+  needs: string;
+  minGrade: string | null;
+  isNew: boolean;
+}): Promise<{ ok: true } | PrerequisiteRefusal> {
+  const pair = sql`module_id = (SELECT id FROM modules WHERE code = ${input.module})
+    AND prerequisite_module_id = (SELECT id FROM modules WHERE code = ${input.needs})`;
+  if (input.isNew) {
+    if (input.module === input.needs) return refused("needs", "A module can't need itself.");
+    const [found] = await db.execute(sql`SELECT 1 FROM prerequisites WHERE ${pair}`);
+    if (found) return refused("needs", `${formatCode(input.module)} already needs ${formatCode(input.needs)}. Choose its row to change the grade.`);
+    const programme = await managedProgramme();
+    const added = await q.addPrerequisite(programme.id, input.module, input.needs);
+    if (!added.ok) return { ok: false, field: null, message: added.message, loops: added.loops };
+  }
+  try {
+    await db.execute(sql`UPDATE prerequisites SET min_grade = ${input.minGrade} WHERE ${pair}`);
+  } catch (err) {
+    if (brokenConstraint(err)) return refused("minGrade", "Choose a grade from the list.");
+    throw err;
+  }
+  return { ok: true };
+}
+
+export async function deletePrerequisite(module: string, needs: string): Promise<{ ok: true }> {
+  await db.execute(sql`
+    DELETE FROM prerequisites
+    WHERE module_id = (SELECT id FROM modules WHERE code = ${module})
+      AND prerequisite_module_id = (SELECT id FROM modules WHERE code = ${needs})`);
+  return { ok: true };
+}
+
+/* ------------------------------------------------------------ students */
+
+/** Every student account, with or without a finished profile. */
+export async function listStudents(): Promise<AdminStudent[]> {
+  const programme = await managedProgramme();
+  const [{ required }] = await db.execute<{ required: number }>(sql`
+    SELECT coalesce(sum(credits_required), 0)::int AS required FROM programme_requirements WHERE programme_id = ${programme.id}`);
+  const rows = await db.execute<Omit<AdminStudent, "unitsRequired" | "signIn"> & { providers: string[] }>(sql`
+    SELECT u.id, u.name, u.email, to_char(u.created_at, 'YYYY-MM-DD') AS joined,
+           st.student_number AS "studentNumber",
+           CASE WHEN st.user_id IS NULL THEN NULL ELSE student_class_level(u.id) END AS "classLevel",
+           CASE WHEN st.user_id IS NULL THEN 0 ELSE student_units_completed(u.id) END AS "unitsPassed",
+           (SELECT count(*)::int FROM enrollments e
+            WHERE e.student_id = u.id AND e.status = 'registered' AND e.grade IS NULL) AS registered,
+           coalesce((SELECT array_agg(DISTINCT a.provider_id) FROM account a WHERE a.user_id = u.id), '{}') AS providers
+    FROM "user" u
+    LEFT JOIN students st ON st.user_id = u.id
+    WHERE u.role = 'student'
+    ORDER BY u.name`);
+  return rows.map(({ providers, ...r }) => ({
+    ...r,
+    unitsRequired: required,
+    signIn: [...(providers.includes("credential") ? ["password" as const] : []), ...(providers.includes("google") ? ["google" as const] : [])],
+  }));
+}
+
+/** One student's progress by requirement, placements and open registrations. Null without a profile. */
+export async function getStudentDetail(id: string): Promise<AdminStudentDetail | null> {
+  const [profile] = await db.select({ id: s.students.userId }).from(s.students).where(eq(s.students.userId, id));
+  if (!profile) return null;
+  const [summary, placements, registrations] = await Promise.all([
+    q.getCreditSummary(id),
+    db.execute<{ name: string; cleared: "exam" | "remedial_course" | null }>(sql`
+      SELECT pt.name, sp.method AS cleared
+      FROM placement_tests pt
+      LEFT JOIN student_placements sp ON sp.placement_test_id = pt.id AND sp.student_id = ${id}
+      ORDER BY pt.name`),
+    db.execute<{ code: string; title: string; section: string; season: Season; year: number }>(sql`
+      SELECT m.code, m.title, s.code AS section, t.season, t.year
+      FROM enrollments e
+      JOIN sections s ON s.id = e.section_id
+      JOIN terms t ON t.id = s.term_id
+      JOIN modules m ON m.id = s.module_id
+      WHERE e.student_id = ${id} AND e.status = 'registered' AND e.grade IS NULL
+      ORDER BY t.starts_on, m.code`),
+  ]);
+  return {
+    byRequirement: summary.categories.map((c) => ({ label: c.name, completed: c.earned, inProgress: c.inProgress, required: c.required })),
+    placements: [...placements],
+    registrations: registrations.map(({ season, year, ...r }) => ({ ...r, term: termName({ season, year }) })),
+  };
+}
+
+/* ------------------------------------------------------------- reports */
+
+const LEVELS = ["Freshman", "Sophomore", "Junior", "Senior"];
+
+/**
+ * The department's view: students by class level, and for each module how many
+ * students could take it next against the seats offered in the registration term.
+ * "Could take it" uses module_blockers(), so it means every rule is met, whether
+ * or not a section is offered.
+ */
+export async function getDepartmentReport(): Promise<DepartmentReport> {
+  const programme = await managedProgramme();
+  const term = await registrationTerm();
+  const [counts, levels, demand, offered] = await Promise.all([
+    db.execute<{ students: number; unfinished: number }>(sql`
+      SELECT count(st.user_id)::int AS students, (count(*) - count(st.user_id))::int AS unfinished
+      FROM "user" u LEFT JOIN students st ON st.user_id = u.id
+      WHERE u.role = 'student'`),
+    db.execute<{ level: string; count: number }>(sql`
+      SELECT student_class_level(user_id) AS level, count(*)::int AS count
+      FROM students WHERE programme_id = ${programme.id} GROUP BY 1`),
+    db.execute<{ code: string; title: string; ready: number; registered: number }>(sql`
+      WITH pm AS (
+        SELECT m.id, m.code, m.title, pm.recommended_year, pm.recommended_semester
+        FROM programme_modules pm JOIN modules m ON m.id = pm.module_id
+        WHERE pm.programme_id = ${programme.id}
+      ),
+      st AS (SELECT user_id FROM students WHERE programme_id = ${programme.id}),
+      reg AS (
+        SELECT DISTINCT e.student_id, s.module_id FROM enrollments e JOIN sections s ON s.id = e.section_id
+        WHERE e.status = 'registered' AND e.grade IS NULL
+      )
+      SELECT pm.code, pm.title,
+             count(st.user_id) FILTER (
+               WHERE NOT EXISTS (SELECT 1 FROM reg WHERE reg.student_id = st.user_id AND reg.module_id = pm.id)
+                 AND NOT EXISTS (SELECT 1 FROM module_blockers(st.user_id, pm.id))
+             )::int AS ready,
+             count(st.user_id) FILTER (
+               WHERE EXISTS (SELECT 1 FROM reg WHERE reg.student_id = st.user_id AND reg.module_id = pm.id)
+             )::int AS registered
+      FROM pm LEFT JOIN st ON true
+      GROUP BY pm.code, pm.title, pm.recommended_year, pm.recommended_semester
+      ORDER BY pm.recommended_year, pm.recommended_semester, pm.code`),
+    term
+      ? db.execute<{ code: string; sections: number; seats: number }>(sql`
+          SELECT m.code, count(*)::int AS sections, sum(s.capacity)::int AS seats
+          FROM sections s JOIN modules m ON m.id = s.module_id
+          WHERE s.term_id = ${term.id} GROUP BY m.code`)
+      : Promise.resolve([] as { code: string; sections: number; seats: number }[]),
+  ]);
+  const seats = new Map(offered.map((o) => [o.code, o]));
+  return {
+    term: term ? termName(term) : null,
+    students: counts[0].students,
+    unfinished: counts[0].unfinished,
+    byLevel: LEVELS.map((level) => ({ level, count: levels.find((l) => l.level === level)?.count ?? 0 })),
+    demand: demand
+      .map((d) => ({ ...d, sections: seats.get(d.code)?.sections ?? 0, seats: seats.get(d.code)?.seats ?? 0 }))
+      .filter((d) => d.ready > 0 || d.registered > 0 || d.sections > 0),
+  };
 }
 
 /* ---------------------------------------------------------------- helpers */

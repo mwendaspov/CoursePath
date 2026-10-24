@@ -35,6 +35,15 @@ New students sign up with a `@usiu.ac.ke` email, then record what they've alread
 - Email and password, limited to `@usiu.ac.ke` addresses.
 - Google, once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Create a Web OAuth client in Google Cloud Console with the redirect URI `http://localhost:3000/api/auth/callback/google` (plus the live site's). Only USIU Google accounts are accepted.
 - To make someone an admin, they sign up first, then run `npm run auth:make-admin -- their.email@usiu.ac.ke`.
+- **Forgot password** emails a link that works once, for an hour. Set `RESEND_API_KEY` and `EMAIL_FROM` to send real emails through [Resend](https://resend.com); until then the link is printed in the terminal running `npm run dev`.
+- An admin can also give a student a temporary password from **Admin → Students**.
+
+## Admin pages
+
+- **Modules, Terms, Sections:** the catalogue and the timetable.
+- **Prerequisites:** every "module needs module" link and the grade it needs. New links are checked for loops.
+- **Students:** each account's class level, progress by requirement, placements and registrations.
+- **Reports:** students by class level, and next term's demand for each module against the seats offered, with a CSV download.
 
 ## Database rules
 

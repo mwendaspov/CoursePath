@@ -232,8 +232,7 @@ function SectionPanel({
     setDeleting(false);
     setConfirming(false);
     if (!result.ok) return setProblem(result.message);
-    onClose();
-    refresh();
+    refresh(null);
   }
 
   // Row-level messages (a missing day or time) and the database's refusal about classes share one line.
