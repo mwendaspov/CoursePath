@@ -4,11 +4,13 @@ import { LoadStatus } from "@/components/app/LoadStatus";
 import { PageHeader } from "@/components/app/ui";
 import { RegisterSkeleton } from "@/components/register/RegisterSkeleton";
 import { RegisterView } from "@/components/register/RegisterView";
+import { requireStudent } from "@/lib/auth";
 import { getPlan, getRegistrationDraft, getRegistrationModules, getRegistrationWindow, getSections } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Register for modules | CoursePath" };
 
 export default async function RegisterPage({ searchParams }: PageProps<"/register">) {
+  await requireStudent();
   const registration = await getRegistrationWindow();
   const { add } = await searchParams;
   return (

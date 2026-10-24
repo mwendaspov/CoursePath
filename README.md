@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# CoursePath
 
-## Getting Started
+A degree-planning app for USIU-Africa's BSc Software Engineering (SWE UG23 catalogue). Students see which modules they've done, which are open to them and which are locked behind prerequisites, then register for the next term. Department admins manage the module catalogue, terms and sections.
 
-First, run the development server:
+Built with Next.js 16, React 19, Tailwind CSS 4, Drizzle ORM on PostgreSQL (Supabase) and Better Auth.
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
-```
+## Run it locally
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+1. Install: `npm install`
+2. Copy `.env.example` to `.env` and fill it in (Supabase connection strings and a Better Auth secret; Google is optional).
+3. Set up the database:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+   ```bash
+   npm run db:migrate        # tables, triggers, functions, row-level security
+   npm run db:seed           # the SWE UG23 catalogue
+   npm run db:demo-accounts  # a demo student and a demo admin
+   npm run db:check          # 34 database checks; all should pass
+   ```
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+4. Start the app: `npm run dev`, then open http://localhost:3000.
 
-## Learn More
+## Demo accounts
 
-To learn more about Next.js, take a look at the following resources:
+Both use the password `routeplanner`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+| Account | Email | Lands on |
+| --- | --- | --- |
+| Student, Wanjiru Kamau (667812), a Junior | wkamau@usiu.ac.ke | Dashboard |
+| Department admin, Achieng Odhiambo | aodhiambo@usiu.ac.ke | Admin catalogue |
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+New students sign up with a `@usiu.ac.ke` email, then record what they've already passed on `/welcome`.
 
-## Deploy on Vercel
+## Sign-in
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Email and password, limited to `@usiu.ac.ke` addresses.
+- Google, once `GOOGLE_CLIENT_ID` and `GOOGLE_CLIENT_SECRET` are set. Create a Web OAuth client in Google Cloud Console with the redirect URI `http://localhost:3000/api/auth/callback/google` (plus the live site's). Only USIU Google accounts are accepted.
+- To make someone an admin, they sign up first, then run `npm run auth:make-admin -- their.email@usiu.ac.ke`.
+- **Forgot password** emails a link that works once, for an hour. Set `RESEND_API_KEY` and `EMAIL_FROM` to send real emails through [Resend](https://resend.com); until then the link is printed in the terminal running `npm run dev`.
+- An admin can also give a student a temporary password from **Admin → Students**.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Admin pages
+
+- **Modules, Terms, Sections:** the catalogue and the timetable.
+- **Prerequisites:** every "module needs module" link and the grade it needs. New links are checked for loops.
+- **Students:** each account's class level, progress by requirement, placements and registrations.
+- **Reports:** students by class level, and next term's demand for each module against the seats offered, with a CSV download.
+
+## Database rules
+
+- Never use `drizzle-kit push`. Change `lib/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`. `drizzle/0001_integrity.sql` holds triggers that push would skip.
+- After changing Better Auth plugins in `lib/better-auth.ts`, run `npm run auth:generate` first.
+- `lib/db/*` and `lib/data.ts` are server-only.
+
+## Docs
+
+- `docs/database/DATABASE_DESIGN.md`: ERD, normalisation and data dictionary
+- `docs/database/NORMALIZATION.md`: 1NF to 3NF explained with CoursePath's tables
+- `docs/design/APP_HANDOFF.md`: screen designs and behaviour

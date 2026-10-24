@@ -12,7 +12,8 @@
     "db:seed": "tsx lib/db/seed/index.ts",
     "db:check": "node --conditions=react-server --import tsx --test --test-concurrency=1 scripts/db-check.test.ts",
     "db:studio": "drizzle-kit studio",
-    "db:dev-student": "tsx scripts/dev-student.ts",
+    "db:demo-accounts": "tsx scripts/demo-accounts.ts",
+    "auth:make-admin": "tsx scripts/make-admin.ts",
     "auth:generate": "npx auth@latest generate --config lib/better-auth.ts --output lib/db/auth-schema.ts --yes"
   },
   "dependencies": {

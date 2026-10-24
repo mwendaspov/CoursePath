@@ -137,21 +137,30 @@ export function useSavedNote(editing: string | null) {
 }
 
 /**
- * Re-reads the page's rows. For a row that was just added, the editor moves to it
- * only once the new row has arrived, so the panel doesn't close in between.
+ * Re-reads the page's rows, then points the editor at `edit`: a row that was just
+ * added, or null to close it after a delete. Changing the URL only once the rows
+ * have arrived keeps the panel steady, and changing it mid-refresh makes Next.js
+ * fall back to reloading the whole page.
  */
 export function useRefresh() {
   const router = useRouter();
   const [pending, start] = useTransition();
-  const next = useRef<string | null>(null);
+  const next = useRef<string | null | undefined>(undefined);
   useEffect(() => {
-    if (!pending && next.current) {
+    if (!pending && next.current !== undefined) {
       setParam("edit", next.current);
-      next.current = null;
+      next.current = undefined;
     }
   }, [pending]);
-  return (edit?: string) => {
-    next.current = edit ?? null;
+  // A deleted row's fresh data removes its panel before the effect above runs.
+  useEffect(
+    () => () => {
+      if (next.current !== undefined) setParam("edit", next.current);
+    },
+    [],
+  );
+  return (edit?: string | null) => {
+    next.current = edit;
     start(() => router.refresh());
   };
 }
@@ -212,8 +221,7 @@ function TermPanel({
     setDeleting(false);
     setConfirming(false);
     if (!result.ok) return setProblem(result.message);
-    onClose();
-    refresh();
+    refresh(null);
   }
 
   const summary = (Object.keys(ids) as (keyof typeof ids)[])

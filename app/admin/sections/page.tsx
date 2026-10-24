@@ -5,11 +5,13 @@ import { AdminSkeleton } from "@/components/admin/AdminSkeleton";
 import { AddSectionButton, AdminSections } from "@/components/admin/AdminSections";
 import { LoadStatus } from "@/components/app/LoadStatus";
 import { Card, PageHeader } from "@/components/app/ui";
+import { requireAdmin } from "@/lib/auth";
 import { listSectionModules, listSections, listTerms } from "@/lib/data";
 
 export const metadata: Metadata = { title: "Sections | CoursePath admin" };
 
-export default function AdminSectionsPage({ searchParams }: PageProps<"/admin/sections">) {
+export default async function AdminSectionsPage({ searchParams }: PageProps<"/admin/sections">) {
+  await requireAdmin();
   return (
     <main className="mx-auto flex max-w-[1360px] flex-col gap-7 px-10 pt-10 pb-14 narrow:gap-5 narrow:px-4 narrow:pt-6">
       <LoadStatus id="admin" loading="Loading sections" done="Sections loaded" />

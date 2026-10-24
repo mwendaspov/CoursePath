@@ -44,12 +44,14 @@ export interface ClassMeeting {
 export type Role = "student" | "admin";
 
 export interface SessionUser {
+  /** The Better Auth user ID, which is also the student's key in `students`. */
+  id: string;
   name: string;
   email: string;
   role: Role;
+  /** The 6-digit student number, set by /welcome. */
   studentId: string | null;
   programme: string | null;
-  year: number | null;
 }
 
 export interface Term {
@@ -158,3 +160,56 @@ export interface AdminSection {
 
 /** A save the database refused: its message, and the form field it belongs to when there is one. */
 export type Refusal = { ok: false; field: string | null; message: string };
+
+/* ------------------------------------------------------------- admin views */
+
+/** One "module needs module" link, with the grade it needs when that isn't just a pass. */
+export interface AdminPrerequisite {
+  module: string;
+  moduleTitle: string;
+  needs: string;
+  needsTitle: string;
+  minGrade: string | null;
+}
+
+export interface AdminStudent {
+  id: string;
+  name: string;
+  email: string;
+  /** Null until the student finishes /welcome. */
+  studentNumber: string | null;
+  classLevel: string | null;
+  unitsPassed: number;
+  unitsRequired: number;
+  /** Modules registered for and not yet graded. */
+  registered: number;
+  /** How the account signs in: "password", "google" or both. */
+  signIn: ("password" | "google")[];
+  joined: string;
+}
+
+export interface AdminStudentDetail {
+  byRequirement: RequirementProgress[];
+  placements: { name: string; cleared: "exam" | "remedial_course" | null }[];
+  registrations: { code: string; title: string; section: string; term: string }[];
+}
+
+/** Next-term demand for one module: who could take it against the seats offered. */
+export interface DemandRow {
+  code: string;
+  title: string;
+  /** Students who meet every rule for it and haven't passed or registered for it. */
+  ready: number;
+  registered: number;
+  sections: number;
+  seats: number;
+}
+
+export interface DepartmentReport {
+  /** The term registration is open for, or the next one; null when no terms are entered. */
+  term: string | null;
+  students: number;
+  unfinished: number;
+  byLevel: { level: string; count: number }[];
+  demand: DemandRow[];
+}

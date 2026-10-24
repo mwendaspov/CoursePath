@@ -5,12 +5,12 @@ import { PageHeader } from "@/components/app/ui";
 import { loadReport, ReportContent, ReportUpdated } from "@/components/report/Report";
 import { ReportActions } from "@/components/report/ReportActions";
 import { ReportSkeleton } from "@/components/report/ReportSkeleton";
-import { getSessionUser } from "@/lib/auth";
+import { requireStudent } from "@/lib/auth";
 
 export const metadata: Metadata = { title: "Credit report | CoursePath" };
 
 export default async function ReportPage() {
-  const user = (await getSessionUser())!;
+  const user = await requireStudent();
   const student = { name: user.name, studentId: user.studentId ?? "", programme: user.programme ?? "" };
   const data = loadReport();
   return (
