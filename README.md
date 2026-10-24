@@ -45,6 +45,14 @@ New students sign up with a `@usiu.ac.ke` email, then record what they've alread
 - **Students:** each account's class level, progress by requirement, placements and registrations.
 - **Reports:** students by class level, and next term's demand for each module against the seats offered, with a CSV download.
 
+## Hosting (Vercel)
+
+1. On vercel.com, **Add New → Project** and import `mwendaspov/CoursePath`. Vercel detects Next.js; keep the defaults.
+2. Under **Environment Variables**, paste the contents of `.env`, then set `BETTER_AUTH_URL` to the site's address (for example `https://coursepath.vercel.app`).
+3. Deploy. Every merge into `main` redeploys.
+
+`vercel.json` runs the app in Frankfurt (`fra1`), next to the Supabase database in `eu-central-1`. If Google sign-in is on, add `https://<your-site>/api/auth/callback/google` as a redirect URI in Google Cloud Console.
+
 ## Database rules
 
 - Never use `drizzle-kit push`. Change `lib/db/schema.ts`, then run `npm run db:generate` and `npm run db:migrate`. `drizzle/0001_integrity.sql` holds triggers that push would skip.
